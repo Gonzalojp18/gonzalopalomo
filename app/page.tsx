@@ -12,6 +12,7 @@ import Hero from "@/components/Hero";
 import Manifesto from "@/components/Manifesto";
 import About from "@/components/About";
 import Marquee from "@/components/Marquee";
+import StackingProjects from "@/components/StackingProjects";
 
 export default function Home() {
   return (
@@ -29,6 +30,9 @@ export default function Home() {
 
       {/* P.004 — Marquee de skills / servicios */}
       <Marquee />
+
+      {/* P.005 — Proyectos con stacking effect */}
+      <StackingProjects />
 
       {/* Próximas secciones — se irán agregando sección a sección */}
     </main>
