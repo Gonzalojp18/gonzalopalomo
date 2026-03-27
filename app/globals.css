@@ -1,0 +1,110 @@
+@import "tailwindcss";
+
+/* ── Design Tokens — Gonzalo Palomo Portfolio ────────────────────────
+ * Sistema de color y tipografía definido en myself.md
+ * Paleta: neutra-cálida con un único acento vibrante
+ * Nunca blancos puros, nunca negros absolutos.
+ */
+
+@theme {
+  /* ── Colores principales ── */
+  --color-accent:       #f71422;  /* Burnt Orange / Naranja quemado — CTAs, eyebrows, dots */
+  --color-dark:         #0d0b0a;  /* Casi negro cálido — texto, botones oscuros */
+  --color-dark-alt:     #201b18;  /* Variante dark base */
+  --color-off-white:    #f7f4f1;  /* Off-white cremoso — fondo principal */
+  --color-warm-cream:   #f7f4f2;  /* Texto sobre oscuro */
+
+  /* ── Tipografía ── */
+  --font-serif:   "DM Serif Display", Georgia, serif;
+  --font-sans:    "DM Sans", system-ui, sans-serif;
+
+  /* ── Border Radius — Sistema de escala ── */
+  --radius-section: 20px;   /* Hero, CTA — efecto "floating" */
+  --radius-card-lg: 30px;   /* Cards grandes */
+  --radius-card-md: 21px;   /* Cards medianas */
+  --radius-pill:    50px;   /* Botones pill */
+  --radius-btn:     12px;   /* Botones cuadros */
+  --radius-icon:    13px;   /* Icon wraps */
+}
+
+/* ── Reset & Base ─────────────────────────────────────────────────── */
+*, *::before, *::after {
+  box-sizing: border-box;
+  padding: 0;
+  margin: 0;
+}
+
+html {
+  color-scheme: light;
+  scroll-behavior: auto; /* Lenis maneja el smooth scroll */
+}
+
+body {
+  background-color: var(--color-off-white);
+  color: var(--color-dark);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  line-height: 1.75;
+
+  /* ── Filosofía de código: siempre optimizeLegibility ── */
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+}
+
+/* ── Tipografía global ────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+/* ── Utilidades de diseño ─────────────────────────────────────────── */
+
+/* Eyebrow Label — aparece al inicio de cada sección */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--font-sans);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.eyebrow-line {
+  display: inline-block;
+  width: 20px;
+  height: 1px;
+  background-color: var(--color-accent);
+}
+
+/* Línea naranja bottom — cierre de cada card */
+.card-bottom-line {
+  height: 1px;
+  background: linear-gradient(90deg, rgba(247, 20, 34, 0.18), transparent 60%);
+}
+
+/* Glassmorphism selectivo — sobre video/imagen oscuro */
+.glass {
+  background: rgba(247, 244, 241, 0.08);
+  border: 1px solid rgba(247, 244, 241, 0.12);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-radius: var(--radius-section);
+}
+
+/* Sección flotante — Hero, CTA */
+.section-floating {
+  border-radius: var(--radius-section);
+  margin: 20px;
+}
+
+/* ── Scrollbar sutil ──────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: var(--color-off-white); }
+::-webkit-scrollbar-thumb { background: rgba(13, 11, 10, 0.15); border-radius: 3px; }
