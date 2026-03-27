@@ -15,32 +15,77 @@
  */
 
 import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 export default function Hero() {
   const sectionRef = useRef<HTMLElement>(null);
 
-  // ── Animación de entrada ──────────────────────────────────────────
-  // Secuencia: topbar → GONZALO → PALOMO → foto → separator → bottombar
-  // El stagger intencional (-=0.65) hace que PALOMO entre mientras
-  // GONZALO todavía está animando → sensación de continuidad fluida.
   useGSAP(
     () => {
-      const tl = gsap.timeline({
+      // ── ENTRADA — aparición inicial ───────────────────────────────
+      // Secuencia: topbar → GONZALO → PALOMO → foto → separator → bottombar
+      // Stagger -=0.65: PALOMO entra mientras GONZALO aún anima → continuidad fluida
+      const entryTl = gsap.timeline({
         defaults: { ease: "power3.out" },
         delay: 0.15,
       });
 
-      tl.from(".hero-topbar", { opacity: 0, y: -18, duration: 0.7 })
+      entryTl
+        .from(".hero-topbar", { opacity: 0, y: -18, duration: 0.7 })
         .from(".hero-line-gonzalo", { opacity: 0, y: 70, duration: 1.0 }, "-=0.3")
         .from(".hero-line-palomo", { opacity: 0, y: 70, duration: 1.0 }, "-=0.65")
         .from(".hero-photo-wrap", { opacity: 0, scale: 0.97, duration: 1.3 }, "-=0.9")
-        .from(
-          ".hero-separator",
-          { scaleX: 0, transformOrigin: "left center", duration: 0.9 },
-          "-=0.8"
-        )
+        .from(".hero-separator", { scaleX: 0, transformOrigin: "left center", duration: 0.9 }, "-=0.8")
         .from(".hero-bottombar", { opacity: 0, y: 14, duration: 0.7 }, "-=0.6");
+
+      // ── SALIDA EN SCROLL — transición hacia la siguiente sección ──
+      //
+      // IMPORTANTE: immediateRender: false en TODOS los scroll-exit tweens.
+      // Sin esto, GSAP captura el estado "from" de la animación de entrada
+      // (opacity: 0) como estado inicial del exit tween, dejando los
+      // elementos invisibles desde el primer frame. Con immediateRender: false
+      // GSAP solo aplica valores cuando el scroll realmente progresa.
+
+      gsap.set(".hero-name", { transformPerspective: 900 });
+      gsap.to(".hero-name", {
+        scale: 0.88,
+        z: -60,
+        opacity: 0,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "55% top",
+          scrub: 1.8,
+        },
+      });
+
+      gsap.to(".hero-photo-wrap", {
+        scale: 1.07,
+        y: 38,
+        opacity: 0,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "72% top",
+          scrub: 1.8,
+        },
+      });
+
+      gsap.to([".hero-topbar", ".hero-bottombar", ".hero-separator", ".hero-glow", ".hero-edge-tag"], {
+        opacity: 0,
+        ease: "none",
+        immediateRender: false,
+        scrollTrigger: {
+          trigger: sectionRef.current,
+          start: "top top",
+          end: "30% top",
+          scrub: 1.2,
+        },
+      });
     },
     { scope: sectionRef }
   );
