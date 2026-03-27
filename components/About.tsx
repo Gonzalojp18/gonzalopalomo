@@ -160,7 +160,10 @@ export default function About() {
           flex-direction: column;
           align-items: center;
           justify-content: center;
-          padding: 100px 64px;
+          /* Más padding vertical — la sección necesita respiro para que
+           * las cards esquina puedan sobresalir sin que la sección
+           * se sienta aplastada por la siguiente */
+          padding: 80px 0;
           overflow: hidden;
         }
 
@@ -184,9 +187,14 @@ export default function About() {
          */
         .ab-wrapper {
           position: relative;
-          width: 100%;
-          max-width: 1100px;
-          height: 660px;
+          /* El wrapper es casi full-width — las cards esquina necesitan
+           * espacio para sobresalir hacia los bordes del viewport.
+           * max-width elevado para dar room a la composición. */
+          width: calc(100% - 80px);
+          max-width: 1280px;
+          /* Altura aumentada: la referencia tiene cards que casi tocan
+           * los bordes superior e inferior de la sección */
+          height: 780px;
         }
 
         /* ── Centro outer: centrado con negative margins (NO transform)
@@ -199,10 +207,12 @@ export default function About() {
           position: absolute;
           left: 50%;
           top: 50%;
-          width: 68%;
-          height: 500px;
-          margin-left: -34%;
-          margin-top: -250px;
+          /* Panel dominante: 78% del wrapper — casi full-width como la referencia.
+           * Las cards esquina quedan como detalle periférico, no como protagonistas. */
+          width: 78%;
+          height: 600px;
+          margin-left: -39%;
+          margin-top: -300px;
           z-index: auto;
         }
 
@@ -360,12 +370,14 @@ export default function About() {
             0 16px 48px rgba(13,11,10,0.12);
         }
 
-        /* Dimensiones ligeramente distintas en cada esquina →
-         * asimetría intencional para que no se vea demasiado templated */
-        .ab-img-tl { left: 12px;  top: 10px;    width: 274px; height: 204px; }
-        .ab-img-tr { right: 12px; top: 10px;    width: 288px; height: 218px; }
-        .ab-img-bl { left: 12px;  bottom: 10px; width: 264px; height: 198px; }
-        .ab-img-br { right: 12px; bottom: 10px; width: 280px; height: 210px; }
+        /* ── Dimensiones ajustadas — cards más chicas en relación al panel ──
+         * El panel ahora es mucho más dominante (78%). Las cards son el
+         * acento periférico, no el contrapeso. Reducción ~16-18px en ancho
+         * y ~14px en alto respecto a la iteración anterior. */
+        .ab-img-tl { left: -20px;  top: -20px;    width: 322px; height: 242px; }
+        .ab-img-tr { right: -20px; top: -20px;    width: 342px; height: 258px; }
+        .ab-img-bl { left: -20px;  bottom: -20px; width: 314px; height: 234px; }
+        .ab-img-br { right: -20px; bottom: -20px; width: 332px; height: 248px; }
 
         /* ── Placeholder de imagen — dark gradient cálido ──
          * Simula fotografía B&W de alta calidad.
@@ -441,6 +453,16 @@ export default function About() {
           color: rgba(13, 11, 10, 0.22);
         }
 
+        /* ── Tablet — reduce cards pero mantiene composición ─────── */
+        @media (max-width: 1100px) {
+          .ab-wrapper { height: 680px; }
+          .ab-img-tl { width: 264px; height: 196px; }
+          .ab-img-tr { width: 278px; height: 210px; }
+          .ab-img-bl { width: 256px; height: 190px; }
+          .ab-img-br { width: 270px; height: 202px; }
+          .ab-center-outer { height: 520px; margin-top: -260px; }
+        }
+
         /* ── Mobile ─────────────────────────────────────────────── */
         @media (max-width: 767px) {
           .ab-section {
@@ -452,6 +474,7 @@ export default function About() {
 
           /* En mobile: layout lineal, imágenes ocultas */
           .ab-wrapper {
+            width: 100%;
             height: auto;
           }
 
