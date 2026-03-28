@@ -4,9 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const NAV_LINKS = [
-  { num: "I.", label: "HOME",       href: "#hero"       },
+  { num: "I.", label: "INCIO",       href: "#hero"       },
   { num: "II.", label: "MANIFIESTO", href: "#manifesto"  },
-  { num: "III.", label: "ABOUT",     href: "#about"      },
+  { num: "III.", label: "SOBRE MI",     href: "#about"      },
   { num: "IV.", label: "PROYECTOS", href: "#proyectos"  },
 ];
 

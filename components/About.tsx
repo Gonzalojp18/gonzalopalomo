@@ -31,7 +31,7 @@ const TECH_STACK = [
   },
   {
     col: "Backend & API",
-    items: ["Node.js", "Express", "REST API", "Supabase"],
+    items: ["Node.js", "Express", "REST API", "Supabase", "Web-Push Notificacions"],
   },
   {
     col: "Base de datos",
@@ -770,12 +770,11 @@ export default function About() {
             </h2>
             <p className="ab-p1-body ab-p1-reveal">
               Soy <strong>Gonzalo Palomo</strong>, desarrollador full-stack
-              y diseñador de producto basado en Argentina.
+              orientado en el diseño de producto, basado en Argentina.
               <br /><br />
               Disfruto de proyectos donde el diseño, la tecnología
               y la estrategia convergen — desde una landing que convierte
-              hasta un SaaS que escala. Me muevo igual de cómodo
-              en Figma que en una terminal.
+              hasta un SaaS que escala.
               <br /><br />
               Trabajo de forma <strong>remota, autónoma y con enfoque en resultados</strong>.
               Si tenés una idea, yo te ayudo a convertirla en producto.
