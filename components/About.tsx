@@ -521,9 +521,13 @@ export default function About() {
           object-fit: cover;
           object-position: center top;
           display: block;
-          transition: transform 0.6s ease;
+          filter: grayscale(1) brightness(0.88);
+          transition: transform 0.6s ease, filter 0.5s ease;
         }
-        .ab-photo-item:hover img { transform: scale(1.04); }
+        .ab-photo-item:hover img {
+          transform: scale(1.04);
+          filter: grayscale(0) brightness(1);
+        }
 
         .ab-photo-featured { position: relative; }
 
