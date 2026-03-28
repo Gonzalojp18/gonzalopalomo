@@ -145,6 +145,7 @@ export default function Hero() {
           font-family: var(--font-sans);
           font-weight: 500;
           text-transform: uppercase;
+          margin: 0 0 0 64px;
         }
 
         .hero-role-line {
@@ -345,7 +346,7 @@ export default function Hero() {
           <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>PRODUCT</div></div>
           <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DESIGNER</div></div>
         </div>
-        
+
         {/* Firma del autor */}
         <div className="hero-name-author">
           Desarrollado end-to-end por Gonzalo Palomo
