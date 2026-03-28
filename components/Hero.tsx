@@ -149,14 +149,21 @@ export default function Hero() {
         }
 
         .hero-role-line {
-          font-size: clamp(60px, 12vw, 150px);
-          color: #f71422; /* El acento usado masivamente como en el ejemplo */
+          font-size: clamp(38px, 7.5vw, 104px);
           white-space: nowrap;
-          margin-bottom: -0.05em; /* Apretado verticalmente */
+          margin-bottom: -0.05em;
         }
-        
-        .hero-role-line:nth-child(even) {
-          color: rgba(247, 20, 34, 0.8);
+
+        .hero-role-line--name {
+          color: #0d0b0a;
+        }
+
+        .hero-role-line--sub {
+          font-size: clamp(26px, 5.5vw, 76px);
+          color: #f71422;
+        }
+        .hero-role-line--sub:nth-child(even) {
+          color: rgba(247, 20, 34, 0.75);
         }
 
         /* ── Firma del Autor (Gonzalo Palomo) ── */
@@ -341,10 +348,12 @@ export default function Hero() {
 
         {/* Título en la escala de la imagen de inspiración */}
         <div className="hero-roles">
-          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>FULL STACK</div></div>
-          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DEVELOPER</div></div>
-          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>PRODUCT</div></div>
-          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DESIGNER</div></div>
+          <div className="hero-role-line hero-role-line--name" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>GONZALO</div></div>
+          <div className="hero-role-line hero-role-line--name" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>PALOMO</div></div>
+          <div className="hero-role-line hero-role-line--sub" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>FULL STACK</div></div>
+          <div className="hero-role-line hero-role-line--sub" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DEVELOPER</div></div>
+          <div className="hero-role-line hero-role-line--sub" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>PRODUCT</div></div>
+          <div className="hero-role-line hero-role-line--sub" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DESIGNER</div></div>
         </div>
 
         {/* Firma del autor */}

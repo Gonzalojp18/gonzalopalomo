@@ -13,6 +13,7 @@ import Manifesto from "@/components/Manifesto";
 import About from "@/components/AboutNoSSR";
 import Marquee from "@/components/Marquee";
 import StackingProjects from "@/components/StackingProjects";
+import Footer from "@/components/Footer";
 
 export default function Home() {
   return (
@@ -34,7 +35,8 @@ export default function Home() {
       {/* P.005 — Proyectos con stacking effect */}
       <StackingProjects />
 
-      {/* Próximas secciones — se irán agregando sección a sección */}
+      {/* P.006 — Footer */}
+      <Footer />
     </main>
   );
 }
