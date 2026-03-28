@@ -503,6 +503,40 @@ export default function About() {
         }
         .ab-photo-item:hover img { transform: scale(1.04); }
 
+        .ab-photo-featured { position: relative; }
+
+        .ab-photo-badge {
+          position: absolute;
+          bottom: 10px;
+          left: 10px;
+          display: flex;
+          align-items: center;
+          gap: 7px;
+          background: rgba(13,11,10,0.72);
+          backdrop-filter: blur(6px);
+          border-radius: 20px;
+          padding: 5px 10px 5px 6px;
+          pointer-events: none;
+          z-index: 5;
+        }
+
+        .ab-badge-img {
+          width: 22px;
+          height: 22px;
+          object-fit: contain;
+          flex-shrink: 0;
+        }
+
+        .ab-badge-label {
+          font-family: var(--font-sans);
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.14em;
+          text-transform: uppercase;
+          color: #f7f4f1;
+          white-space: nowrap;
+        }
+
         /* ═══════════════════════════════════════════════════════
            PANEL 5 — Fortalezas + Debilidad
         ═══════════════════════════════════════════════════════ */
@@ -725,27 +759,35 @@ export default function About() {
 
           <div className="ab-p4-top ab-reveal">
             <div>
-              <div className="ab-eyebrow">Fotografía</div>
+              <div className="ab-eyebrow">Intereses & Hobbies</div>
               <h2 className="ab-p4-heading">
-                Una lente,<br />
-                otra <em>perspectiva.</em>
+                Más allá<br />
+                del <em>código.</em>
               </h2>
             </div>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={BADGE_URL} alt="Achievement badge" className="ab-badge" />
           </div>
 
           <div className="ab-photo-grid ab-reveal">
-            {allPhotos.slice(0, 5).map((photo, i) => (
-              <div key={photo.public_id + i} className="ab-photo-item">
+            {allPhotos.slice(0, 5).map((photo, i) => {
+              const isFeatured = photo.public_id.startsWith("featured-");
+              return (
+              <div key={photo.public_id + i} className={`ab-photo-item${isFeatured ? " ab-photo-featured" : ""}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={photo.url}
-                  alt={`Fotografía ${i + 1}`}
+                  alt={`Foto ${i + 1}`}
                   loading="lazy"
                 />
+                {isFeatured && (
+                  <div className="ab-photo-badge">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={BADGE_URL} alt="Destacada" className="ab-badge-img" />
+                    <span className="ab-badge-label">Destacada</span>
+                  </div>
+                )}
               </div>
-            ))}
+              );
+            })}
           </div>
         </div>
 
@@ -777,12 +819,14 @@ export default function About() {
           <div className="ab-p5-right ab-reveal">
             <div className="ab-weakness-label">Mi debilidad honesta</div>
             <blockquote className="ab-weakness-quote">
-              "A veces me pierdo en los detalles — quiero que todo esté{" "}
-              <em>perfecto</em> antes de publicar. Estoy aprendiendo que{" "}
-              hecho y mejorable supera a perfecto y tardío."
+              "Incomodidad inicial ante lo{" "}
+              <em>desconocido</em>. Transformada en adaptación y aprendizaje continuo{" "}
+              He aprendido que lo nuevo, por lo general aparece para expandir."
             </blockquote>
           </div>
         </div>
+
+
 
       </div>
 
