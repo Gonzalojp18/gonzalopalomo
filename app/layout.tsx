@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { DM_Sans, DM_Serif_Display } from "next/font/google";
 import LenisProvider from "@/components/LenisProvider";
+import SideNav from "@/components/SideNav";
 import "./globals.css";
 
 // ── Tipografía — Sistema Dual ──────────────────────────────────────
@@ -56,7 +57,10 @@ export default function RootLayout({
         className={`${dmSerifDisplay.variable} ${dmSans.variable}`}
       >
         <LenisProvider>
-          {children}
+          <SideNav />
+          <div className="page-wrapper">
+            {children}
+          </div>
         </LenisProvider>
       </body>
     </html>

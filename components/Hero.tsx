@@ -32,8 +32,8 @@ export default function Hero() {
 
       entryTl
         .from(".hero-topbar", { opacity: 0, y: -18, duration: 0.7 })
-        .from(".hero-line-gonzalo", { opacity: 0, y: 70, duration: 1.0 }, "-=0.3")
-        .from(".hero-line-palomo", { opacity: 0, y: 70, duration: 1.0 }, "-=0.65")
+        .from(".hero-role-line", { opacity: 0, y: 50, duration: 1.0, stagger: 0.15 }, "-=0.3")
+        .from(".hero-name-author", { opacity: 0, x: -20, duration: 1.0 }, "-=0.6")
         .from(".hero-photo-wrap", { opacity: 0, scale: 0.97, duration: 1.3 }, "-=0.9")
         .from(".hero-separator", { scaleX: 0, transformOrigin: "left center", duration: 0.9 }, "-=0.8")
         .from(".hero-bottombar", { opacity: 0, y: 14, duration: 0.7 }, "-=0.6");
@@ -46,8 +46,8 @@ export default function Hero() {
       // elementos invisibles desde el primer frame. Con immediateRender: false
       // GSAP solo aplica valores cuando el scroll realmente progresa.
 
-      gsap.set(".hero-name", { transformPerspective: 900 });
-      gsap.to(".hero-name", {
+      gsap.set(".hero-roles", { transformPerspective: 900 });
+      gsap.to(".hero-roles", {
         scale: 0.88,
         z: -60,
         opacity: 0,
@@ -98,7 +98,7 @@ export default function Hero() {
         .hero-section {
           position: relative;
           min-height: 100vh;
-          background-color: #0d0b0a;
+          background-color: #f5f1eeff;
           display: flex;
           flex-direction: column;
           padding: 0 64px;
@@ -136,35 +136,47 @@ export default function Hero() {
           padding-bottom: 68px;
         }
 
-        /* ── Nombre ── */
-        /* Mixing intencional: italic (GONZALO) + normal (PALOMO)
-         * Es la firma tipográfica de DM Serif Display.
-         * line-height < 1 porque son display headlines, no body text. */
-        .hero-name {
-          line-height: 0.87;
-          letter-spacing: -0.025em;
+        /* ── Role & Name Layout ── */
+        .hero-roles {
+          line-height: 0.82;
+          letter-spacing: -0.01em;
           position: relative;
           z-index: 2;
+          font-family: var(--font-sans);
+          font-weight: 500;
+          text-transform: uppercase;
         }
 
-        .hero-line-gonzalo,
-        .hero-line-palomo {
-          display: block;
-          font-family: var(--font-serif);
-          font-size: clamp(76px, 12.5vw, 182px);
+        .hero-role-line {
+          font-size: clamp(60px, 12vw, 150px);
+          color: #f71422; /* El acento usado masivamente como en el ejemplo */
           white-space: nowrap;
+          margin-bottom: -0.05em; /* Apretado verticalmente */
+        }
+        
+        .hero-role-line:nth-child(even) {
+          color: rgba(247, 20, 34, 0.8);
         }
 
-        /* Serif italic + off-white = sofisticado, editorial */
-        .hero-line-gonzalo {
+        /* ── Firma del Autor (Gonzalo Palomo) ── */
+        .hero-name-author {
+          font-family: var(--font-serif);
+          font-size: clamp(18px, 2vw, 24px);
           font-style: italic;
           color: #f7f4f1;
+          margin-top: 32px;
+          margin-bottom: 24px;
+          display: flex;
+          align-items: center;
+          gap: 16px;
         }
 
-        /* Serif normal + acento = identidad, acción */
-        .hero-line-palomo {
-          font-style: normal;
-          color: #f71422;
+        .hero-name-author::before {
+          content: '';
+          display: block;
+          width: 32px;
+          height: 1px;
+          background-color: rgba(247, 244, 241, 0.3);
         }
 
         /* ── Foto ──────────────────────────────────────────────────
@@ -191,7 +203,7 @@ export default function Hero() {
           top: 0;
           width: 200px;
           height: 100%;
-          background: linear-gradient(to right, #0d0b0a 0%, rgba(13,11,10,0.5) 50%, transparent 100%);
+          // background: linear-gradient(to right, #0d0b0a 0%, rgba(13,11,10,0.5) 50%, transparent 100%);
           z-index: 2;
           pointer-events: none;
         }
@@ -204,7 +216,7 @@ export default function Hero() {
           top: 0;
           width: 100%;
           height: 120px;
-          background: linear-gradient(to bottom, #0d0b0a 0%, transparent 100%);
+          // background: linear-gradient(to bottom, #0d0b0a 0%, transparent 100%);
           z-index: 2;
           pointer-events: none;
         }
@@ -219,17 +231,6 @@ export default function Hero() {
           -webkit-user-drag: none;
         }
 
-        /* ── Glow decorativo detrás de la foto ── */
-        .hero-glow {
-          position: absolute;
-          right: 5%;
-          bottom: 0;
-          width: 520px;
-          height: 520px;
-          background: radial-gradient(ellipse at 50% 80%, rgba(247, 20, 34, 0.07) 0%, transparent 65%);
-          pointer-events: none;
-          z-index: 0;
-        }
 
         /* ── Separator line ── */
         /* scaleX: 0 → 1 en la animación de entrada.
@@ -273,7 +274,7 @@ export default function Hero() {
         }
 
         .hero-role {
-          color: rgba(247, 244, 241, 0.25);
+          color: #f71422;
         }
 
         /* El scroll CTA pulsa en color acento — único elemento activo */
@@ -296,22 +297,7 @@ export default function Hero() {
           50%       { transform: translateY(5px); }
         }
 
-        /* ── Right edge tag (detalle editorial) ── */
-        .hero-edge-tag {
-          position: absolute;
-          right: -20px;
-          top: 50%;
-          transform: translateY(-50%) rotate(90deg);
-          font-family: var(--font-sans);
-          font-size: 9px;
-          font-weight: 500;
-          letter-spacing: 0.3em;
-          text-transform: uppercase;
-          color: rgba(247, 244, 241, 0.15);
-          white-space: nowrap;
-          z-index: 3;
-          pointer-events: none;
-        }
+        /* Remove unused hero-edge-tag CSS to avoid dead code */
 
         /* ── Mobile ─────────────────────────────────────────────── */
         @media (max-width: 767px) {
@@ -352,10 +338,17 @@ export default function Hero() {
       {/* ── Main ────────────────────────────────────────────────── */}
       <div className="hero-main">
 
-        {/* Nombre — corazón del Hero */}
-        <div className="hero-name">
-          <span className="hero-line-gonzalo">Gonzalo</span>
-          <span className="hero-line-palomo">Palomo</span>
+        {/* Título en la escala de la imagen de inspiración */}
+        <div className="hero-roles">
+          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>FULL STACK</div></div>
+          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DEVELOPER</div></div>
+          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>PRODUCT</div></div>
+          <div className="hero-role-line" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DESIGNER</div></div>
+        </div>
+        
+        {/* Firma del autor */}
+        <div className="hero-name-author">
+          Desarrollado end-to-end por Gonzalo Palomo
         </div>
 
         {/* Glow decorativo detrás de la foto */}
@@ -366,16 +359,13 @@ export default function Hero() {
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             className="hero-photo-img"
-            src="https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774623460/gonzaloPalomopic-removebg-preview_a5hwmg.png"
+            src="https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774622861/gonzaloPalomopic_muhxyp.png"
             alt="Gonzalo Palomo"
             draggable={false}
           />
         </div>
 
-        {/* Tag editorial lateral */}
-        <span className="hero-edge-tag" aria-hidden="true">
-          Full Stack Developer · Product Designer
-        </span>
+        {/* Tag editorial lateral removido ya que ahora los roles son el centro visual */}
       </div>
 
       {/* ── Separator ───────────────────────────────────────────── */}

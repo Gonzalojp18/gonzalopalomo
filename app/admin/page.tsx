@@ -1,0 +1,329 @@
+"use client";
+
+import { useState, useEffect } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+
+type Project = {
+  _id?: string;
+  name: string;
+  client?: string;
+  year: string;
+  tags: string[];
+  description: string;
+  coverImage?: string;
+  liveUrl?: string;
+  order: number;
+};
+
+export default function AdminPage() {
+  const [projects, setProjects] = useState<Project[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  
+  // Form State
+  const [formData, setFormData] = useState<Project>({
+    name: "",
+    client: "",
+    year: new Date().getFullYear().toString(),
+    tags: [],
+    description: "",
+    coverImage: "",
+    liveUrl: "",
+    order: 0,
+  });
+
+  const [tagInput, setTagInput] = useState("");
+
+  const fetchProjects = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch("/api/projects");
+      if (!res.ok) {
+        const errorData = await res.json();
+        throw new Error(errorData.error || "Fallo loading projects");
+      }
+      const data = await res.json();
+      setProjects(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error(err);
+      setProjects([]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchProjects();
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const method = editingId ? "PUT" : "POST";
+    const url = editingId ? `/api/projects/${editingId}` : "/api/projects";
+
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+
+      if (res.ok) {
+        resetForm();
+        fetchProjects();
+        alert(editingId ? "Proyecto actualizado" : "Proyecto creado");
+      }
+    } catch (err) {
+      console.error("Error saving project:", err);
+    }
+  };
+
+  const handleEdit = (project: Project) => {
+    setEditingId(project._id!);
+    setFormData(project);
+    setTagInput("");
+  };
+
+  const handleDelete = async (id: string) => {
+    if (!confirm("¿Estás seguro de eliminar este proyecto?")) return;
+    try {
+      const res = await fetch(`/api/projects/${id}`, { method: "DELETE" });
+      if (res.ok) fetchProjects();
+    } catch (err) {
+      console.error("Error deleting project:", err);
+    }
+  };
+
+  const resetForm = () => {
+    setEditingId(null);
+    setFormData({
+      name: "",
+      client: "",
+      year: new Date().getFullYear().toString(),
+      tags: [],
+      description: "",
+      coverImage: "",
+      liveUrl: "",
+      order: 0,
+    });
+    setTagInput("");
+  };
+
+  const addTag = () => {
+    if (!tagInput) return;
+    if (!formData.tags.includes(tagInput)) {
+      setFormData({ ...formData, tags: [...formData.tags, tagInput] });
+    }
+    setTagInput("");
+  };
+
+  const removeTag = (tagToRemove: string) => {
+    setFormData({
+      ...formData,
+      tags: formData.tags.filter((t) => t !== tagToRemove),
+    });
+  };
+
+  const handleSeed = async () => {
+    if (!confirm("¿Cargar proyectos iniciales? Esto creará registros nuevos.")) return;
+    const initialProjects = [
+      { name: "TakeasyGO", client: "Proyecto Propio", year: "2024", tags: ["Next.js", "TypeScript", "MongoDB"], description: "SaaS de gestión gastronómica...", order: 1 },
+      { name: "gonzalopalomo.dev", client: "Portfolio Personal", year: "2026", tags: ["Next.js", "GSAP", "Tailwind"], description: "Portfolio personal editorial...", order: 2 }
+    ];
+
+    try {
+      for (const proj of initialProjects) {
+        await fetch("/api/projects", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(proj),
+        });
+      }
+      fetchProjects();
+      alert("Proyectos iniciales cargados.");
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
+  return (
+    <div className="admin-container">
+      <style>{`
+        /* ... mismo CSS ... */
+        .admin-container {
+          min-height: 100vh;
+          background: #0d0b0a;
+          color: #f7f4f1;
+          padding: 60px 40px;
+          font-family: var(--font-sans);
+        }
+        .admin-header { margin-bottom: 40px; border-bottom: 1px solid rgba(247,244,241,0.1); padding-bottom: 20px; display: flex; justify-content: space-between; align-items: center; }
+        .admin-title { font-family: var(--font-serif); font-size: 32px; font-style: italic; }
+        
+        .admin-layout { display: grid; grid-template-columns: 1fr 1.2fr; gap: 40px; }
+        
+        .card-panel { background: #1a1614; padding: 30px; border-radius: 16px; border: 1px solid rgba(247,244,241,0.05); }
+        .form-group { margin-bottom: 20px; }
+        label { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: 0.1em; color: rgba(247,244,241,0.4); margin-bottom: 8px; }
+        input, textarea { width: 100%; background: #0d0b0a; border: 1px solid rgba(247,244,241,0.1); padding: 12px; border-radius: 8px; color: #f7f4f1; font-family: inherit; }
+        input:focus, textarea:focus { outline: none; border-color: #f71422; }
+        
+        .btn-primary { background: #f71422; color: #f7f4f1; border: none; padding: 12px 24px; border-radius: 50px; cursor: pointer; font-weight: 600; text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; }
+        .btn-secondary { background: transparent; border: 1px solid rgba(247,244,241,0.2); color: #f7f4f1; padding: 12px 24px; border-radius: 50px; cursor: pointer; font-size: 11px; margin-left: 10px; }
+        
+        .tags-container { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .tag-badge { background: rgba(247,20,34,0.15); color: #f71422; padding: 4px 10px; border-radius: 4px; font-size: 10px; font-weight: 600; display: flex; align-items: center; gap: 5px; }
+        .tag-remove { cursor: pointer; opacity: 0.6; }
+        
+        .project-list { display: flex; flex-direction: column; gap: 12px; }
+        .project-item { background: #1a1614; padding: 16px 20px; border-radius: 12px; border: 1px solid rgba(247,244,241,0.05); display: flex; justify-content: space-between; align-items: center; transition: transform 0.2s ease; }
+        .project-item:hover { transform: translateX(8px); border-color: rgba(247,244,241,0.1); }
+        .proj-name { font-family: var(--font-serif); font-size: 18px; }
+        .proj-info { font-size: 12px; color: rgba(247,244,241,0.4); }
+        .actions { display: flex; gap: 10px; }
+        .btn-action { background: none; border: none; color: rgba(247,244,241,0.6); cursor: pointer; font-size: 12px; text-decoration: underline; }
+        .btn-delete { color: #f71422; }
+
+        @media (max-width: 900px) { .admin-layout { grid-template-columns: 1fr; } }
+      `}</style>
+
+      <div className="admin-header">
+        <h1 className="admin-title">Panel de Control — Proyectos</h1>
+        <button className="btn-secondary" onClick={handleSeed}>Cargar Proyectos Iniciales</button>
+      </div>
+
+      <div className="admin-layout">
+        {/* FORM PANEL */}
+        <section className="card-panel">
+          <label style={{ fontSize: "14px", color: "#f7f4f1", marginBottom: "24px" }}>
+            {editingId ? "Editar Proyecto" : "Nuevo Proyecto"}
+          </label>
+          <form onSubmit={handleSubmit}>
+            <div className="form-group">
+              <label>Nombre del Proyecto</label>
+              <input 
+                type="text" 
+                value={formData.name} 
+                onChange={(e) => setFormData({...formData, name: e.target.value})} 
+                required 
+              />
+            </div>
+            <div className="form-group" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
+              <div>
+                <label>Cliente</label>
+                <input 
+                  type="text" 
+                  value={formData.client} 
+                  onChange={(e) => setFormData({...formData, client: e.target.value})} 
+                />
+              </div>
+              <div>
+                <label>Año</label>
+                <input 
+                  type="text" 
+                  value={formData.year} 
+                  onChange={(e) => setFormData({...formData, year: e.target.value})} 
+                  required 
+                />
+              </div>
+            </div>
+            <div className="form-group">
+              <label>Descripción (Modal)</label>
+              <textarea 
+                rows={4} 
+                value={formData.description} 
+                onChange={(e) => setFormData({...formData, description: e.target.value})} 
+                required 
+              />
+            </div>
+            <div className="form-group">
+              <label>Tecnologías (Enter para agregar)</label>
+              <div style={{ display: "flex", gap: "10px" }}>
+                <input 
+                  type="text" 
+                  value={tagInput}
+                  onKeyDown={(e) => e.key === "Enter" && (e.preventDefault(), addTag())}
+                  onChange={(e) => setTagInput(e.target.value)} 
+                  placeholder="Ej: Next.js"
+                />
+                <button type="button" onClick={addTag} className="btn-secondary" style={{ margin: 0 }}>+</button>
+              </div>
+              <div className="tags-container">
+                {formData.tags.map(tag => (
+                  <span key={tag} className="tag-badge">
+                    {tag} <span className="tag-remove" onClick={() => removeTag(tag)}>✕</span>
+                  </span>
+                ))}
+              </div>
+            </div>
+            <div className="form-group">
+              <label>URL Imagen Portada (Opcional)</label>
+              <input 
+                type="text" 
+                value={formData.coverImage} 
+                onChange={(e) => setFormData({...formData, coverImage: e.target.value})} 
+              />
+            </div>
+            <div className="form-group">
+              <label>URL Proyecto Live (Opcional)</label>
+              <input 
+                type="text" 
+                value={formData.liveUrl} 
+                onChange={(e) => setFormData({...formData, liveUrl: e.target.value})} 
+              />
+            </div>
+            <div className="form-group" style={{ maxWidth: "200px" }}>
+              <label>Orden de aparición</label>
+              <input 
+                type="number" 
+                value={formData.order} 
+                onChange={(e) => setFormData({...formData, order: parseInt(e.target.value) || 0})} 
+              />
+            </div>
+
+            <div style={{ marginTop: "32px" }}>
+              <button type="submit" className="btn-primary">
+                {editingId ? "Actualizar Proyecto" : "Guardar Proyecto"}
+              </button>
+              {editingId && (
+                <button type="button" className="btn-secondary" onClick={resetForm}>
+                  Cancelar
+                </button>
+              )}
+            </div>
+          </form>
+        </section>
+
+        {/* LIST PANEL */}
+        <section className="card-panel">
+          <label style={{ fontSize: "14px", color: "#f7f4f1", marginBottom: "24px" }}>
+            Proyectos en Base de Datos ({projects.length})
+          </label>
+          {loading ? (
+            <div style={{ opacity: 0.4, fontSize: "12px" }}>Cargando...</div>
+          ) : (
+            <div className="project-list">
+              {projects.length === 0 && (
+                <div style={{ padding: "40px", textAlign: "center", opacity: 0.3, fontSize: "12px", border: "1px dashed rgba(247,244,241,0.1)", borderRadius: "12px" }}>
+                  Aún no hay proyectos. Agregá el primero desde el formulario.
+                </div>
+              )}
+              {projects.map((proj) => (
+                <div key={proj._id} className="project-item">
+                  <div>
+                    <div className="proj-name">{proj.name}</div>
+                    <div className="proj-info">{proj.client} • {proj.year} • Orden: {proj.order}</div>
+                  </div>
+                  <div className="actions">
+                    <button className="btn-action" onClick={() => handleEdit(proj)}>Editar</button>
+                    <button className="btn-action btn-delete" onClick={() => handleDelete(proj._id!)}>Borrar</button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  );
+}
