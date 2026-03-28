@@ -302,11 +302,10 @@ export default function Footer() {
         {/* ── Columna derecha ── */}
         <div className="ft-right ft-reveal">
           <div className="ft-name-block">
-            <p className="ft-name-eyebrow">Desarrollador & Diseñador</p>
+            <p className="ft-name-eyebrow">Full Stack Developer — Product Designer</p>
             <div className="ft-name">
               Gonzalo<br />Palomo
             </div>
-            <p className="ft-name-sub">Full Stack Developer — Product Designer</p>
           </div>
 
           <div>
