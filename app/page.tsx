@@ -14,6 +14,7 @@ import About from "@/components/AboutNoSSR";
 import Marquee from "@/components/Marquee";
 import StackingProjects from "@/components/StackingProjects";
 import Footer from "@/components/Footer";
+import ContactModal from "@/components/ContactModal";
 
 export default function Home() {
   return (
@@ -26,6 +27,7 @@ export default function Home() {
       <Marquee />
       <div id="proyectos"><StackingProjects /></div>
       <Footer />
+      <ContactModal />
     </main>
   );
 }

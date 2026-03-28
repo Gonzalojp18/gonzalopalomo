@@ -2,7 +2,6 @@
 
 import { useState, useRef, useEffect } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
-import Link from "next/link";
 
 const NAV_LINKS = [
   { num: "I.", label: "HOME",       href: "#hero"       },
@@ -354,11 +353,15 @@ export default function SideNav() {
       </div>
 
       {/* ── Let's Connect ── */}
-      <Link href="#hero" className="connect-block" onClick={() => handleNavClick("#hero")}>
+      <button
+        className="connect-block"
+        onClick={() => window.dispatchEvent(new Event("contact:open"))}
+        aria-label="Abrir formulario de contacto"
+      >
         <span className="connect-text-wrap">
           CONNECT <span className="connect-arrow">↗</span>
         </span>
-      </Link>
+      </button>
 
       {/* ── Overlay fullscreen ── */}
       <div ref={overlayRef} className="menu-overlay">

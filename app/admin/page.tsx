@@ -88,6 +88,137 @@ type Project = {
   order: number;
 };
 
+// ── Contacts Panel ────────────────────────────────────────────────────
+interface Contact {
+  _id: string;
+  firstName: string;
+  lastName: string;
+  phone: string;
+  projectType: string;
+  message: string;
+  status: 'nuevo' | 'visto' | 'respondido';
+  createdAt: string;
+}
+
+const STATUS_COLORS: Record<string, string> = {
+  nuevo: '#f71422',
+  visto: '#f0a500',
+  respondido: '#22c55e',
+};
+
+function ContactsPanel() {
+  const [contacts, setContacts] = useState<Contact[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [expanded, setExpanded] = useState<string | null>(null);
+
+  const fetchContacts = async () => {
+    setLoading(true);
+    try {
+      const res = await fetch('/api/contacts');
+      const data = await res.json();
+      setContacts(Array.isArray(data) ? data : []);
+    } catch { setContacts([]); }
+    finally { setLoading(false); }
+  };
+
+  useEffect(() => { fetchContacts(); }, []);
+
+  const updateStatus = async (id: string, status: string) => {
+    await fetch(`/api/contacts/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ status }),
+    });
+    setContacts((prev) => prev.map((c) => c._id === id ? { ...c, status: status as Contact['status'] } : c));
+  };
+
+  const deleteContact = async (id: string) => {
+    if (!confirm('¿Eliminar este contacto?')) return;
+    await fetch(`/api/contacts/${id}`, { method: 'DELETE' });
+    setContacts((prev) => prev.filter((c) => c._id !== id));
+  };
+
+  return (
+    <div style={{ marginTop: 60 }}>
+      <h2 style={{ fontFamily: 'var(--font-serif)', fontSize: 24, fontStyle: 'italic', marginBottom: 8 }}>
+        Contactos recibidos
+      </h2>
+      <p style={{ fontSize: 12, color: 'rgba(247,244,241,0.4)', marginBottom: 24 }}>
+        Formularios enviados desde el portfolio — {contacts.length} total
+      </p>
+
+      {loading ? (
+        <div style={{ opacity: 0.4, fontSize: 12 }}>Cargando...</div>
+      ) : contacts.length === 0 ? (
+        <div style={{ padding: '40px', textAlign: 'center', opacity: 0.3, fontSize: 12, border: '1px dashed rgba(247,244,241,0.1)', borderRadius: 12 }}>
+          Aún no hay contactos.
+        </div>
+      ) : (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+          {contacts.map((c) => (
+            <div key={c._id} style={{ background: '#1a1614', borderRadius: 12, border: '1px solid rgba(247,244,241,0.06)', overflow: 'hidden' }}>
+              {/* Header row */}
+              <div
+                style={{ padding: '16px 20px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                onClick={() => setExpanded(expanded === c._id ? null : c._id)}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: STATUS_COLORS[c.status], flexShrink: 0, display: 'inline-block' }} />
+                  <div>
+                    <div style={{ fontFamily: 'var(--font-serif)', fontSize: 17 }}>{c.firstName} {c.lastName}</div>
+                    <div style={{ fontSize: 11, color: 'rgba(247,244,241,0.4)', marginTop: 2 }}>
+                      {c.projectType} · {c.phone} · {new Date(c.createdAt).toLocaleDateString('es-AR', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </div>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                  <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.1em', textTransform: 'uppercase', color: STATUS_COLORS[c.status] }}>
+                    {c.status}
+                  </span>
+                  <span style={{ color: 'rgba(247,244,241,0.3)', fontSize: 12 }}>{expanded === c._id ? '▲' : '▼'}</span>
+                </div>
+              </div>
+
+              {/* Expanded detail */}
+              {expanded === c._id && (
+                <div style={{ padding: '0 20px 20px', borderTop: '1px solid rgba(247,244,241,0.05)' }}>
+                  <p style={{ fontSize: 14, color: 'rgba(247,244,241,0.7)', lineHeight: 1.7, marginTop: 16, marginBottom: 20 }}>
+                    {c.message}
+                  </p>
+                  <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                    {(['nuevo', 'visto', 'respondido'] as const).map((s) => (
+                      <button
+                        key={s}
+                        onClick={() => updateStatus(c._id, s)}
+                        style={{
+                          padding: '6px 14px', borderRadius: 50, fontSize: 10, fontWeight: 600,
+                          letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer',
+                          border: `1px solid ${c.status === s ? STATUS_COLORS[s] : 'rgba(247,244,241,0.12)'}`,
+                          background: c.status === s ? `${STATUS_COLORS[s]}22` : 'transparent',
+                          color: c.status === s ? STATUS_COLORS[s] : 'rgba(247,244,241,0.4)',
+                          transition: 'all 0.2s',
+                        }}
+                      >
+                        {s}
+                      </button>
+                    ))}
+                    <button
+                      onClick={() => deleteContact(c._id)}
+                      style={{ marginLeft: 'auto', padding: '6px 14px', borderRadius: 50, fontSize: 10, fontWeight: 600, letterSpacing: '0.12em', textTransform: 'uppercase', cursor: 'pointer', border: '1px solid rgba(247,20,34,0.3)', background: 'transparent', color: '#f71422' }}
+                    >
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
@@ -399,6 +530,7 @@ export default function AdminPage() {
       </div>
 
       <PhotoUploadPanel />
+      <ContactsPanel />
     </div>
   );
 }
