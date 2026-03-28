@@ -70,7 +70,7 @@ export default function ContactModal() {
       gsap.to(panel,   { y: 40, opacity: 0, duration: 0.3, ease: "power2.in" });
       gsap.to(overlay, {
         autoAlpha: 0, duration: 0.35, ease: "power2.in", delay: 0.1,
-        onComplete: () => gsap.set(overlay, { display: "none" }),
+        onComplete: () => { gsap.set(overlay, { display: "none" }); },
       });
     }
   }, [isOpen]);
@@ -82,7 +82,7 @@ export default function ContactModal() {
     setForm(EMPTY_FORM);
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.projectType) { setError("Seleccioná un tipo de proyecto."); return; }
     setSending(true);
