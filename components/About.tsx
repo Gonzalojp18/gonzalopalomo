@@ -27,31 +27,33 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 const TECH_STACK = [
   {
     col: "Frontend",
-    items: ["Next.js / React", "TypeScript", "Tailwind CSS v4", "GSAP + Framer Motion", "Vite"],
+    items: ["Next.js / React", "TypeScript", "Tailwind CSS v4", "GSAP + Framer Motion"],
   },
   {
     col: "Backend & API",
-    items: ["Node.js", "Express", "REST / GraphQL", "Supabase", "Vercel Edge"],
+    items: ["Node.js", "Express", "REST API", "Supabase"],
   },
   {
     col: "Base de datos",
-    items: ["MongoDB + Mongoose", "PostgreSQL", "Firebase", "Redis (básico)"],
+    items: ["MongoDB + Mongoose", "MySQL", "Supabase"],
   },
   {
     col: "AI & Tools",
-    items: ["OpenAI API", "LangChain", "n8n Automation", "Cloudinary", "Git / GitHub"],
+    items: ["Git&Github", "Docker", "n8n Automation", "Claude CLI", "OpenCode", "Cursor", "Antigravity", "notion", "Jira", "Trello"],
   },
 ];
 
 const SOFT_SKILLS = [
   { num: "01", label: "Pensamiento sistémico" },
-  { num: "02", label: "Comunicación clara" },
-  { num: "03", label: "Autonomía y proactividad" },
+  { num: "02", label: "Comunicación estratégica" },
+  { num: "03", label: "Resiliencia probada" },
   { num: "04", label: "Adaptabilidad rápida" },
   { num: "05", label: "Enfoque en el usuario" },
   { num: "06", label: "Resolución de problemas" },
-  { num: "07", label: "Colaboración remota" },
+  { num: "07", label: "Aprendizaje autónomo" },
   { num: "08", label: "Mentalidad de producto" },
+  { num: "09", label: "Ejecución con criterio" },
+  { num: "10", label: "Tolerancia a la incertidumbre" },
 ];
 
 const STRENGTHS = [
@@ -104,46 +106,7 @@ export default function About() {
       const numPanels = panels.length;
       if (numPanels < 2) return;
 
-      // ── Horizontal scroll principal ─────────────────────────────
-      // Patron estandar: gsap.to(track) + scrollTrigger con pin.
-      // La tween devuelta se usa como containerAnimation — correctamente
-      // tipada como gsap.core.Tween, sin necesidad de casteo.
-      const hTween = gsap.to(track, {
-        x: () => -(numPanels - 1) * window.innerWidth,
-        ease: "none",
-        scrollTrigger: {
-          trigger: section,
-          start: "top top",
-          end: () => `+=${(numPanels - 1) * window.innerWidth}`,
-          pin: true,
-          anticipatePin: 1,
-          scrub: 1.4,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      // ── Animaciones de entrada por panel (P2→P5) ──────────────
-      panels.forEach((panel, i) => {
-        if (i === 0) return;
-        const revealEls = panel.querySelectorAll<HTMLElement>(".ab-reveal");
-        if (!revealEls.length) return;
-
-        gsap.from(revealEls, {
-          opacity: 0,
-          y: 28,
-          duration: 0.75,
-          stagger: 0.09,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: panel,
-            containerAnimation: hTween,
-            start: "left 78%",
-            toggleActions: "play none none reset",
-          },
-        });
-      });
-
-      // Entrada P1 — delay fijo, no depende de scroll
+      // Entrada P1 siempre (desktop y mobile)
       gsap.from(".ab-p1-reveal", {
         opacity: 0,
         y: 22,
@@ -151,6 +114,58 @@ export default function About() {
         stagger: 0.12,
         ease: "power3.out",
         delay: 0.25,
+      });
+
+      const mm = gsap.matchMedia();
+
+      // ── DESKTOP: horizontal scroll pinneado ───────────────────
+      mm.add("(min-width: 768px)", () => {
+        const hTween = gsap.to(track, {
+          x: () => -(numPanels - 1) * window.innerWidth,
+          ease: "none",
+          scrollTrigger: {
+            trigger: section,
+            start: "top top",
+            end: () => `+=${(numPanels - 1) * window.innerWidth}`,
+            pin: true,
+            anticipatePin: 1,
+            scrub: 1.4,
+            invalidateOnRefresh: true,
+          },
+        });
+
+        panels.forEach((panel, i) => {
+          if (i === 0) return;
+          const revealEls = panel.querySelectorAll<HTMLElement>(".ab-reveal");
+          if (!revealEls.length) return;
+
+          gsap.from(revealEls, {
+            opacity: 0,
+            y: 28,
+            duration: 0.75,
+            stagger: 0.09,
+            ease: "power2.out",
+            scrollTrigger: {
+              trigger: panel,
+              containerAnimation: hTween,
+              start: "left 78%",
+              toggleActions: "play none none reset",
+            },
+          });
+        });
+      });
+
+      // ── MOBILE: scroll horizontal nativo (CSS snap), sin GSAP pin ─
+      mm.add("(max-width: 767px)", () => {
+        // Limpia cualquier transform que GSAP haya aplicado al track
+        gsap.set(track, { clearProps: "all" });
+
+        // En mobile el scroll snap maneja la navegación entre paneles.
+        // Los elementos .ab-reveal deben estar visibles de inmediato.
+        panels.forEach((panel) => {
+          const revealEls = panel.querySelectorAll<HTMLElement>(".ab-reveal");
+          if (revealEls.length) gsap.set(revealEls, { opacity: 1, y: 0 });
+        });
       });
     },
     { scope: sectionRef }
@@ -476,9 +491,13 @@ export default function About() {
           display: flex;
           gap: 14px;
           width: 100%;
-          max-width: 820px;
-          overflow: hidden;
+          max-width: calc(100vw - 200px);
+          overflow-x: auto;
+          overflow-y: hidden;
+          scrollbar-width: none;
+          -ms-overflow-style: none;
         }
+        .ab-photo-grid::-webkit-scrollbar { display: none; }
 
         .ab-photo-item {
           flex-shrink: 0;
@@ -487,17 +506,20 @@ export default function About() {
           background: rgba(247,244,241,0.04);
         }
         .ab-photo-item:first-child {
-          width: clamp(200px, 22vw, 300px);
+          flex: 2 0 auto;
+          width: clamp(200px, 22vw, 320px);
           height: 360px;
         }
         .ab-photo-item:not(:first-child) {
-          width: clamp(130px, 13vw, 190px);
+          flex: 1 0 auto;
+          width: clamp(140px, 14vw, 220px);
           height: 360px;
         }
         .ab-photo-item img {
           width: 100%;
           height: 100%;
           object-fit: cover;
+          object-position: center top;
           display: block;
           transition: transform 0.6s ease;
         }
@@ -505,36 +527,41 @@ export default function About() {
 
         .ab-photo-featured { position: relative; }
 
+        /* Tag dorada — esquina superior derecha, no cubre la imagen */
         .ab-photo-badge {
           position: absolute;
-          bottom: 10px;
-          left: 10px;
+          top: 10px;
+          right: 10px;
           display: flex;
+          flex-direction: column;
           align-items: center;
-          gap: 7px;
-          background: rgba(13,11,10,0.72);
-          backdrop-filter: blur(6px);
-          border-radius: 20px;
-          padding: 5px 10px 5px 6px;
+          gap: 4px;
+          background: linear-gradient(135deg, #c9a84c 0%, #e8c96e 50%, #b8922a 100%);
+          border-radius: 8px;
+          padding: 6px 8px;
           pointer-events: none;
           z-index: 5;
+          box-shadow: 0 2px 8px rgba(0,0,0,0.4);
+          max-width: 72px;
         }
 
         .ab-badge-img {
-          width: 22px;
-          height: 22px;
+          width: 40px;
+          height: 40px;
           object-fit: contain;
           flex-shrink: 0;
         }
 
         .ab-badge-label {
           font-family: var(--font-sans);
-          font-size: 10px;
-          font-weight: 600;
-          letter-spacing: 0.14em;
+          font-size: 7px;
+          font-weight: 700;
+          letter-spacing: 0.08em;
           text-transform: uppercase;
-          color: #f7f4f1;
+          color: #1a1200;
           white-space: nowrap;
+          text-align: center;
+          line-height: 1.3;
         }
 
         /* ═══════════════════════════════════════════════════════
@@ -624,38 +651,100 @@ export default function About() {
           font-style: normal;
         }
 
-        /* ── Mobile — stack vertical ─────────────────────────── */
+        /* ── Mobile — scroll horizontal con CSS snap ────────────── */
         @media (max-width: 767px) {
+          /* La seccion se convierte en el contenedor del scroll horizontal */
           .ab-section {
-            height: auto;
-            overflow: visible;
+            height: 100svh !important;
+            overflow-x: scroll !important;
+            overflow-y: hidden !important;
+            scroll-snap-type: x mandatory;
+            -webkit-overflow-scrolling: touch;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
           }
+          .ab-section::-webkit-scrollbar { display: none; }
+
+          /* El track mantiene su estructura horizontal */
           .ab-track {
-            flex-direction: column;
-            width: 100%;
-            height: auto;
+            flex-direction: row !important;
+            width: 500vw !important;
+            height: 100% !important;
+            transform: none !important;
           }
+
+          /* Cada panel ocupa 100vw x 100svh, scrollable internamente */
           .ab-panel {
-            width: 100%;
-            height: auto;
-            min-height: 100dvh;
-            padding: 80px 24px 60px;
+            width: 100vw !important;
+            height: 100svh !important;
+            min-height: unset !important;
+            flex-shrink: 0 !important;
+            scroll-snap-align: start;
+            overflow-x: hidden;
+            overflow-y: auto;
+            padding: 64px 24px 48px !important;
             flex-direction: column;
-            gap: 40px;
+            align-items: flex-start;
+            justify-content: flex-start;
+            gap: 24px;
+            background: #0d0b0a;
           }
-          .ab-p1 { flex-direction: column; gap: 40px; }
-          .ab-video-wrap { width: 65%; align-self: center; }
-          .ab-p2, .ab-p3, .ab-p4, .ab-p5 { padding-left: 24px; }
-          .ab-stack-grid { grid-template-columns: 1fr 1fr; }
-          .ab-stack-col { border-right: none; padding: 0 0 24px 0 !important; }
+
+          /* Panel 1 */
+          .ab-p1 { flex-direction: column; gap: 24px; }
+          .ab-p1-heading { font-size: clamp(32px, 9vw, 48px); margin-bottom: 16px; }
+          .ab-p1-body { font-size: 14px; }
+          .ab-video-wrap { width: 60%; align-self: center; flex-shrink: 0; }
+
+          /* Paneles 2-5 */
+          .ab-p2, .ab-p3, .ab-p4, .ab-p5 { padding-left: 24px !important; }
+          .ab-p2-heading, .ab-p3-heading, .ab-p4-heading, .ab-p5-heading {
+            font-size: clamp(28px, 8vw, 42px);
+            margin-bottom: 24px;
+          }
+
+          /* Stack grid: 2 columnas */
+          .ab-stack-grid { grid-template-columns: 1fr 1fr; gap: 0; }
+          .ab-stack-col { border-right: none; padding: 0 0 20px 0 !important; }
+          .ab-stack-item { font-size: 13px; padding: 5px 0; }
+
+          /* Skills: 1 columna */
           .ab-skills-list { grid-template-columns: 1fr; }
+          .ab-skill-item { padding: 12px 0; }
           .ab-skill-item:nth-child(even) { border-left: none; padding-left: 0; }
-          .ab-p5 { flex-direction: column; gap: 40px; padding-top: 80px; }
-          .ab-p5-right { padding-top: 0; max-width: 100%; }
-          .ab-panel-sep { display: none; }
-          .ab-photo-grid { flex-wrap: wrap; }
+          .ab-skill-label { font-size: 14px; }
+
+          /* Panel 4 galeria */
+          .ab-p4-top { flex-direction: column; align-items: flex-start; gap: 12px; }
+          .ab-photo-grid {
+            flex-wrap: nowrap;
+            overflow-x: auto !important;
+            overflow-y: hidden;
+            max-width: calc(100vw - 48px) !important;
+            gap: 10px;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+            padding-bottom: 4px;
+          }
+          .ab-photo-grid::-webkit-scrollbar { display: none; }
           .ab-photo-item,
-          .ab-photo-item:first-child { width: 100%; height: 240px; }
+          .ab-photo-item:first-child {
+            flex: 0 0 72vw !important;
+            width: 72vw !important;
+            height: 54vw !important;
+          }
+
+          /* Panel 5 */
+          .ab-p5 { flex-direction: column; gap: 28px; padding-top: 64px !important; }
+          .ab-p5-right { padding-top: 0; max-width: 100%; }
+          .ab-weakness-quote { font-size: 15px; }
+          .ab-strength-item { padding: 12px 0; }
+          .ab-strength-title { font-size: 14px; }
+          .ab-strength-desc { font-size: 12px; }
+
+          /* Separador y dots */
+          .ab-panel-sep { display: none; }
+          .ab-dots { bottom: 16px; }
         }
       `}</style>
 
@@ -782,7 +871,7 @@ export default function About() {
                   <div className="ab-photo-badge">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img src={BADGE_URL} alt="Destacada" className="ab-badge-img" />
-                    <span className="ab-badge-label">Destacada</span>
+                    <span className="ab-badge-label">Destacada<br/>2020</span>
                   </div>
                 )}
               </div>
