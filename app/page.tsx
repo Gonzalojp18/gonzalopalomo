@@ -10,7 +10,7 @@
 
 import Hero from "@/components/Hero";
 import Manifesto from "@/components/Manifesto";
-import About from "@/components/About";
+import About from "@/components/AboutNoSSR";
 import Marquee from "@/components/Marquee";
 import StackingProjects from "@/components/StackingProjects";
 

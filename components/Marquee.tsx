@@ -23,10 +23,13 @@ const ROW_1 = [
   { text: "UX/UI Design",              italic: true  },
   { text: "Development & Integration", italic: false },
   { text: "Thinking & Strategy",       italic: true  },
-  { text: "Responsive Design",         italic: false },
+  { text: "Product Thinking & Flow Design",         italic: false },
   { text: "Digital Support",           italic: true  },
   { text: "Software Integration",      italic: false },
   { text: "Training",                  italic: true  },
+  {text: "Product research",           italic: false },
+  {text: "External API Integration",   italic: true  },
+  {text: "Product Design",         italic: false },
 ];
 
 const ROW_2 = [
@@ -34,9 +37,12 @@ const ROW_2 = [
   { text: "Training",                  italic: true  },
   { text: "Digital Support",           italic: false },
   { text: "Thinking & Strategy",       italic: true  },
-  { text: "Responsive Design",         italic: false },
+  { text: "Product Thinking & Flow Design",         italic: false },
   { text: "UX/UI Design",              italic: true  },
   { text: "Development & Integration", italic: false },
+  { text: "Product research",          italic: true  },
+  { text: "External API Integration",  italic: false },
+  { text: "Product Design",            italic: true  },
 ];
 
 // ── Separador — dot rojo, como en la referencia ────────────────────

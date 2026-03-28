@@ -1,7 +1,80 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+
+// ── Photography Upload (Cloudinary) ──────────────────────────────────
+interface UploadedPhoto {
+  url: string;
+  public_id: string;
+  width: number;
+  height: number;
+}
+
+function PhotoUploadPanel() {
+  const [uploading, setUploading] = useState(false);
+  const [photos, setPhotos] = useState<UploadedPhoto[]>([]);
+  const [uploadError, setUploadError] = useState<string | null>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    fetch("/api/photos")
+      .then((r) => r.json())
+      .then((data) => setPhotos(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
+
+  async function handleUpload(files: FileList) {
+    setUploading(true);
+    setUploadError(null);
+    const fresh: UploadedPhoto[] = [];
+    for (const file of Array.from(files)) {
+      const fd = new FormData();
+      fd.append("file", file);
+      const res = await fetch("/api/upload", { method: "POST", body: fd });
+      if (!res.ok) { setUploadError(`Error: ${file.name}`); continue; }
+      fresh.push(await res.json());
+    }
+    setPhotos((prev) => [...fresh, ...prev]);
+    setUploading(false);
+  }
+
+  return (
+    <div style={{ marginTop: 60 }}>
+      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: 24, fontStyle: "italic", marginBottom: 8 }}>
+        Fotografía — About Panel
+      </h2>
+      <p style={{ fontSize: 12, color: "rgba(247,244,241,0.4)", marginBottom: 24 }}>
+        Sube fotos a <span style={{ color: "#f71422" }}>portfolio/photography</span>. Aparecerán en el panel de About.
+      </p>
+
+      <div
+        style={{ border: "2px dashed rgba(247,20,34,0.35)", borderRadius: 12, padding: "40px 24px", textAlign: "center", cursor: "pointer", marginBottom: 32 }}
+        onClick={() => inputRef.current?.click()}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => { e.preventDefault(); if (e.dataTransfer.files.length) handleUpload(e.dataTransfer.files); }}
+      >
+        <input ref={inputRef} type="file" accept="image/*" multiple style={{ display: "none" }} onChange={(e) => e.target.files && handleUpload(e.target.files)} />
+        <p style={{ fontSize: 16 }}>{uploading ? "Subiendo..." : "Click o arrastrá imágenes acá"}</p>
+        <p style={{ fontSize: 12, color: "rgba(247,244,241,0.3)", marginTop: 6 }}>JPG · PNG · WEBP — múltiples archivos</p>
+      </div>
+
+      {uploadError && <p style={{ color: "#f71422", fontSize: 13, marginBottom: 16 }}>{uploadError}</p>}
+
+      {photos.length > 0 && (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 12 }}>
+          {photos.map((p) => (
+            <div key={p.public_id} style={{ borderRadius: 8, overflow: "hidden", background: "rgba(247,244,241,0.04)" }}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src={p.url} alt="" style={{ width: "100%", aspectRatio: "1", objectFit: "cover", display: "block" }} />
+              <p style={{ fontSize: 10, color: "rgba(247,244,241,0.3)", padding: "6px 8px", wordBreak: "break-all" }}>{p.width}×{p.height}</p>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
 
 type Project = {
   _id?: string;
@@ -324,6 +397,8 @@ export default function AdminPage() {
           )}
         </section>
       </div>
+
+      <PhotoUploadPanel />
     </div>
   );
 }

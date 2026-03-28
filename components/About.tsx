@@ -1,571 +1,797 @@
 "use client";
 
 /**
- * ── ARQUITECTURA: ABOUT — Floating Panel + Corner Images ──────────
+ * ── ARQUITECTURA: ABOUT — Horizontal Scroll (5 paneles) ─────────────
  *
- * Problema: Comunicar los tipos de proyecto que acepta Gonzalo sin
- *           que se lea como una lista de features genérica.
- * Solución: Panel oscuro "flotante" centrado sobre fondo off-white,
- *           con 4 tarjetas de imagen en las esquinas que se solapan
- *           con el panel — efecto de composición editorial/revista.
- *           El panel entra con animación de flotación al hacer scroll,
- *           y continúa flotando suavemente (float loop infinito).
- * Por qué dos divs (outer + inner) para el centro:
- *           El outer usa negative-margins para el centrado CSS.
- *           El inner es el target de GSAP para y/opacity/scale.
- *           Si GSAP tocara el outer, sobrescribiría el centrado CSS.
+ * Problema: Presentar bio, stack, skills, fotografía y fortalezas
+ *           de forma narrativa sin abrumar en una sola pantalla.
+ * Solución: Horizontal scroll pinneado con GSAP — la sección ocupa
+ *           100vh en pantalla mientras el track se desplaza en X.
+ *           5 paneles de 100vw cada uno → track total: 500vw.
+ * Por qué no CSS scroll-snap: necesitamos control frssame-by-frame de
+ *           las animaciones de entrada por panel via containerAnimation.
+ *
+ * Paneles:
+ *   P1 — Bio + Video retrato
+ *   P2 — Tech Stack (4 columnas)
+ *   P3 — Soft Skills (8 items editoriales)
+ *   P4 — Fotografía (galería dinámica desde Cloudinary)
+ *   P5 — Fortalezas + Debilidad
  */
 
-import { useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useRef, useEffect, useState } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
-// ── Servicios — desde myself.md §9 ────────────────────────────────
-const SERVICES = [
-  "Landing pages de alto impacto con storytelling",
-  "SaaS y productos web desde cero o desde MVP a v2",
-  "Rediseños de apps existentes con problemas de UX",
-  "Dashboards de admin y sistemas internos",
+// ── Datos ──────────────────────────────────────────────────────────
+
+const TECH_STACK = [
+  {
+    col: "Frontend",
+    items: ["Next.js / React", "TypeScript", "Tailwind CSS v4", "GSAP + Framer Motion", "Vite"],
+  },
+  {
+    col: "Backend & API",
+    items: ["Node.js", "Express", "REST / GraphQL", "Supabase", "Vercel Edge"],
+  },
+  {
+    col: "Base de datos",
+    items: ["MongoDB + Mongoose", "PostgreSQL", "Firebase", "Redis (básico)"],
+  },
+  {
+    col: "AI & Tools",
+    items: ["OpenAI API", "LangChain", "n8n Automation", "Cloudinary", "Git / GitHub"],
+  },
 ];
 
-// ── Esquinas — orden: TL, TR, BL, BR ──────────────────────────────
-// gradientFrom/To: paleta de grises cálidos — simula fotografía B&W
-// x/y de animación: cada imagen entra desde su propia esquina
-const CORNERS = [
-  {
-    cls: "ab-img-tl",
-    tag: "Landing Pages",
-    gFrom: "#1c1714",
-    gTo: "#2e2926",
-    entryX: -26,
-    entryY: -20,
-    delay: 0.12,
-    tagPos: "bottom",
-  },
-  {
-    cls: "ab-img-tr",
-    tag: "SaaS",
-    gFrom: "#232221",
-    gTo: "#181412",
-    entryX: 26,
-    entryY: -20,
-    delay: 0.22,
-    tagPos: "bottom",
-  },
-  {
-    cls: "ab-img-bl",
-    tag: "UX Redesign",
-    gFrom: "#1a1817",
-    gTo: "#292422",
-    entryX: -26,
-    entryY: 20,
-    delay: 0.32,
-    tagPos: "top",
-  },
-  {
-    cls: "ab-img-br",
-    tag: "Dashboards",
-    gFrom: "#201e1c",
-    gTo: "#161311",
-    entryX: 26,
-    entryY: 20,
-    delay: 0.42,
-    tagPos: "top",
-  },
-] as const;
+const SOFT_SKILLS = [
+  { num: "01", label: "Pensamiento sistémico" },
+  { num: "02", label: "Comunicación clara" },
+  { num: "03", label: "Autonomía y proactividad" },
+  { num: "04", label: "Adaptabilidad rápida" },
+  { num: "05", label: "Enfoque en el usuario" },
+  { num: "06", label: "Resolución de problemas" },
+  { num: "07", label: "Colaboración remota" },
+  { num: "08", label: "Mentalidad de producto" },
+];
 
+const STRENGTHS = [
+  { icon: "◆", title: "Visión full-stack", desc: "Del diseño al deploy, sin gaps." },
+  { icon: "◆", title: "Velocidad de ejecución", desc: "MVP a producción en semanas." },
+  { icon: "◆", title: "Diseño + código", desc: "No separo lo visual de lo funcional." },
+  { icon: "◆", title: "Contexto de negocio", desc: "Entiendo métricas, no solo tickets." },
+  { icon: "◆", title: "IA como palanca", desc: "Integro LLMs donde agrega valor real." },
+];
+
+// Fotos destacadas fijas — se complementan con las de la API
+const FEATURED_PHOTOS = [
+  "https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774673871/WhatsApp_Image_2026-03-28_at_1.31.50_AM_1_osj1wm.jpg",
+  "https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774673871/WhatsApp_Image_2026-03-28_at_1.31.50_AM_dorwag.jpg",
+];
+const BADGE_URL =
+  "https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774674270/image-removebg-preview_mg3069.png";
+const VIDEO_URL =
+  "https://res.cloudinary.com/dt6iu9m9f/video/upload/v1774672843/WhatsApp_Video_2026-03-28_at_1.16.43_AM_vfiu6g.mp4";
+
+// ── Tipos ──────────────────────────────────────────────────────────
+interface CloudinaryPhoto {
+  url: string;
+  public_id: string;
+  width: number;
+  height: number;
+}
+
+// ── Componente principal ───────────────────────────────────────────
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const [photos, setPhotos] = useState<CloudinaryPhoto[]>([]);
+
+  // Cargar fotos desde Cloudinary (portfolio/photography)
+  useEffect(() => {
+    fetch("/api/photos")
+      .then((r) => r.json())
+      .then((data) => setPhotos(Array.isArray(data) ? data : []))
+      .catch(() => {});
+  }, []);
 
   useGSAP(
     () => {
-      const mm = gsap.matchMedia();
+      const track = trackRef.current;
+      const section = sectionRef.current;
+      if (!track || !section) return;
 
-      // ── Desktop: panel flotante + imágenes desde esquinas ──────
-      mm.add("(min-width: 768px)", () => {
-        // Centro: entrada + float loop
-        gsap.from(".ab-center-inner", {
-          opacity: 0,
-          y: 70,
-          scale: 0.93,
-          duration: 1.2,
-          ease: "power3.out",
-          immediateRender: false,
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 72%",
-            once: true,
-          },
-          onComplete() {
-            // Float loop: -10px arriba, 3.4s, sine suave, infinito
-            gsap.to(".ab-center-inner", {
-              y: -10,
-              duration: 3.4,
-              ease: "sine.inOut",
-              repeat: -1,
-              yoyo: true,
-            });
-          },
-        });
+      const panels = gsap.utils.toArray<HTMLElement>(".ab-panel", section);
+      const numPanels = panels.length;
+      if (numPanels < 2) return;
 
-        // Imágenes: cada una entra desde su esquina con stagger
-        CORNERS.forEach(({ cls, entryX, entryY, delay }) => {
-          gsap.from(`.${cls}`, {
-            opacity: 0,
-            x: entryX,
-            y: entryY,
-            duration: 0.95,
-            delay,
-            ease: "power3.out",
-            immediateRender: false,
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 72%",
-              once: true,
-            },
-          });
-        });
+      // ── Horizontal scroll principal ─────────────────────────────
+      // Patron estandar: gsap.to(track) + scrollTrigger con pin.
+      // La tween devuelta se usa como containerAnimation — correctamente
+      // tipada como gsap.core.Tween, sin necesidad de casteo.
+      const hTween = gsap.to(track, {
+        x: () => -(numPanels - 1) * window.innerWidth,
+        ease: "none",
+        scrollTrigger: {
+          trigger: section,
+          start: "top top",
+          end: () => `+=${(numPanels - 1) * window.innerWidth}`,
+          pin: true,
+          anticipatePin: 1,
+          scrub: 1.4,
+          invalidateOnRefresh: true,
+        },
       });
 
-      // ── Mobile: entrada simple, sin float loop ──────────────────
-      mm.add("(max-width: 767px)", () => {
-        gsap.from(".ab-center-inner", {
+      // ── Animaciones de entrada por panel (P2→P5) ──────────────
+      panels.forEach((panel, i) => {
+        if (i === 0) return;
+        const revealEls = panel.querySelectorAll<HTMLElement>(".ab-reveal");
+        if (!revealEls.length) return;
+
+        gsap.from(revealEls, {
           opacity: 0,
-          y: 40,
-          duration: 1.0,
-          ease: "power3.out",
-          immediateRender: false,
+          y: 28,
+          duration: 0.75,
+          stagger: 0.09,
+          ease: "power2.out",
           scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 80%",
-            once: true,
+            trigger: panel,
+            containerAnimation: hTween,
+            start: "left 78%",
+            toggleActions: "play none none reset",
           },
         });
       });
 
-      return () => mm.revert();
+      // Entrada P1 — delay fijo, no depende de scroll
+      gsap.from(".ab-p1-reveal", {
+        opacity: 0,
+        y: 22,
+        duration: 0.9,
+        stagger: 0.12,
+        ease: "power3.out",
+        delay: 0.25,
+      });
     },
     { scope: sectionRef }
   );
 
+  // Combinar fotos fijas + las subidas por el usuario
+  const allPhotos: CloudinaryPhoto[] = [
+    ...FEATURED_PHOTOS.map((url, i) => ({ url, public_id: `featured-${i}`, width: 0, height: 0 })),
+    ...photos,
+  ];
+
   return (
     <section ref={sectionRef} className="ab-section">
       <style>{`
-        /* ── About — prefijo .ab- ─────────────────────────────────── */
+        /* ── About — prefijo .ab- ───────────────────────────────── */
 
         .ab-section {
           position: relative;
-          background-color: #f7f4f1;
-          min-height: 100vh;
+          width: 100%;
+          height: 100vh;
+          overflow: hidden;
+          background: #0d0b0a;
+        }
+
+        /* Track que se desplaza horizontalmente */
+        .ab-track {
           display: flex;
-          flex-direction: column;
+          width: 500vw;
+          height: 100%;
+          will-change: transform;
+        }
+
+        /* Cada panel: 100vw × 100vh */
+        .ab-panel {
+          width: 100vw;
+          height: 100vh;
+          flex-shrink: 0;
+          position: relative;
+          display: flex;
           align-items: center;
-          justify-content: center;
-          /* Más padding vertical — la sección necesita respiro para que
-           * las cards esquina puedan sobresalir sin que la sección
-           * se sienta aplastada por la siguiente */
-          padding: 80px 0 80px 140px; /* Padding izquierdo para clearing the SideNav */
+          padding: 80px 80px 60px;
           overflow: hidden;
         }
 
-        /* ── Label top-left ── */
-        .ab-label {
+        /* ── Dots de navegación ──────────────────────────────── */
+        .ab-dots {
           position: absolute;
-          top: 28px;
-          left: 140px; /* despejar SideNav */
+          bottom: 28px;
+          left: 50%;
+          transform: translateX(-50%);
+          display: flex;
+          gap: 8px;
+          z-index: 10;
+        }
+        .ab-dot {
+          width: 6px;
+          height: 6px;
+          border-radius: 50%;
+          background: rgba(247,244,241,0.2);
+        }
+
+        /* ── Eyebrow ────────────────────────────────────────── */
+        .ab-eyebrow {
           font-family: var(--font-sans);
           font-size: 10px;
           font-weight: 500;
           letter-spacing: 0.26em;
           text-transform: uppercase;
-          color: rgba(13, 11, 10, 0.32);
-        }
-
-        /* ── Wrapper: contenedor de toda la composición ──
-         * Dimensiones fijas para que las imágenes absolutas
-         * tengan un punto de referencia preciso.
-         * Las imágenes en esquinas se solapan con el panel central.
-         */
-        .ab-wrapper {
-          position: relative;
-          /* El wrapper es casi full-width — las cards esquina necesitan
-           * espacio para sobresalir hacia los bordes del viewport.
-           * max-width elevado para dar room a la composición. */
-          width: calc(100% - 80px);
-          max-width: 1280px;
-          /* Altura aumentada: la referencia tiene cards que casi tocan
-           * los bordes superior e inferior de la sección */
-          height: 780px;
-        }
-
-        /* ── Centro outer: centrado con negative margins (NO transform)
-         * GSAP anima el inner — si se usara transform en el outer
-         * GSAP lo sobreescribiría al animar y/scale.
-         * z-index: auto → no crea stacking context propio,
-         * permitiendo que ab-center-content (z:4) supere a las imágenes (z:3).
-         */
-        .ab-center-outer {
-          position: absolute;
-          left: 50%;
-          top: 50%;
-          /* Panel dominante: 78% del wrapper — casi full-width como la referencia.
-           * Las cards esquina quedan como detalle periférico, no como protagonistas. */
-          width: 78%;
-          height: 600px;
-          margin-left: -39%;
-          margin-top: -300px;
-          z-index: auto;
-        }
-
-        /* ── Centro inner: GSAP target ──
-         * Solo es contenedor de posición y animación.
-         * El fondo y el contenido están en capas separadas para
-         * resolver el z-index: imágenes (3) quedan entre el fondo (2)
-         * y el texto (4), por eso el texto SIEMPRE está sobre las imágenes.
-         */
-        .ab-center-inner {
-          position: relative;
-          width: 100%;
-          height: 100%;
-        }
-
-        /* Capa 1: fondo oscuro del panel (debajo de imágenes) */
-        .ab-center-bg {
-          position: absolute;
-          inset: 0;
-          background-color: #241f1d;
-          border-radius: 20px;
-          z-index: 2;
-          box-shadow:
-            0 2px 4px rgba(13,11,10,0.04),
-            0 30px 80px rgba(13,11,10,0.18),
-            0 60px 120px rgba(13,11,10,0.10);
-        }
-
-        /* Capa 2: contenido de texto (encima de imágenes) */
-        .ab-center-content {
-          position: relative;
-          z-index: 4;
-          height: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          gap: 24px;
-          padding: 44px 60px;
-        }
-
-        /* ── Eyebrow ── */
-        .ab-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          font-family: var(--font-sans);
-          font-size: 10px;
-          font-weight: 500;
-          letter-spacing: 0.22em;
-          text-transform: uppercase;
           color: #f71422;
+          margin-bottom: 20px;
+          display: flex;
+          align-items: center;
+          gap: 12px;
         }
-
-        .ab-eyebrow-line {
-          display: inline-block;
-          width: 18px;
+        .ab-eyebrow::before {
+          content: '';
+          display: block;
+          width: 24px;
           height: 1px;
           background: #f71422;
-        }
-
-        /* ── Heading ── */
-        .ab-heading {
-          font-family: var(--font-serif);
-          font-size: clamp(28px, 2.8vw, 40px);
-          font-weight: 400;
-          letter-spacing: -0.02em;
-          line-height: 1.1;
-          color: #f7f4f1;
-        }
-
-        .ab-heading em {
-          color: #f71422;
-          font-style: italic;
-        }
-
-        /* ── Lista de servicios ── */
-        .ab-list {
-          list-style: none;
-          display: flex;
-          flex-direction: column;
-          gap: 10px;
-        }
-
-        .ab-list-item {
-          display: flex;
-          align-items: baseline;
-          gap: 12px;
-          font-family: var(--font-sans);
-          font-size: clamp(12px, 1.1vw, 14px);
-          font-weight: 300;
-          line-height: 1.5;
-          color: rgba(247, 244, 241, 0.65);
-        }
-
-        /* Guión decorativo en acento */
-        .ab-list-dash {
           flex-shrink: 0;
-          font-family: var(--font-sans);
-          font-weight: 400;
-          color: #f71422;
-          font-size: 13px;
-          line-height: 1;
-          margin-top: 2px;
         }
 
-        /* ── CTA Button — pill, inline ── */
-        .ab-cta {
-          display: inline-flex;
-          align-items: center;
-          gap: 9px;
-          align-self: flex-start;
-          margin-top: 8px;
-          background: transparent;
-          border: 1px solid rgba(247, 244, 241, 0.18);
-          color: #f7f4f1;
-          font-family: var(--font-sans);
-          font-size: 11px;
-          font-weight: 500;
-          letter-spacing: 0.18em;
-          text-transform: uppercase;
-          text-decoration: none;
-          padding: 12px 24px;
-          border-radius: 50px;
-          transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
-        }
-
-        .ab-cta:hover {
-          background: #f71422;
-          border-color: #f71422;
-          color: #f7f4f1;
-        }
-
-        .ab-cta-arrow {
-          font-size: 13px;
-          transition: transform 0.25s ease;
-        }
-
-        .ab-cta:hover .ab-cta-arrow {
-          transform: translate(2px, -2px);
-        }
-
-        /* ── Corner image slots ──────────────────────────────────────
-         * z-index: 3 → encima del fondo del panel (z:2)
-         *             pero debajo del contenido de texto (z:4).
-         * Así las imágenes se "enciman" visualmente al panel
-         * sin cubrir el texto.
-         */
-        .ab-img-slot {
+        /* ── Número de panel ────────────────────────────────── */
+        .ab-panel-num {
           position: absolute;
-          z-index: 3;
-          border-radius: 14px;
-          overflow: hidden;
-          box-shadow:
-            0 4px 16px rgba(13,11,10,0.10),
-            0 16px 48px rgba(13,11,10,0.12);
+          top: 36px;
+          right: 48px;
+          font-family: var(--font-sans);
+          font-size: 10px;
+          letter-spacing: 0.2em;
+          color: rgba(247,244,241,0.18);
+          text-transform: uppercase;
         }
 
-        /* ── Dimensiones ajustadas — cards más chicas en relación al panel ──
-         * El panel ahora es mucho más dominante (78%). Las cards son el
-         * acento periférico, no el contrapeso. Reducción ~16-18px en ancho
-         * y ~14px en alto respecto a la iteración anterior. */
-        .ab-img-tl { left: -20px;  top: -20px;    width: 322px; height: 242px; }
-        .ab-img-tr { right: -20px; top: -20px;    width: 342px; height: 258px; }
-        .ab-img-bl { left: -20px;  bottom: -20px; width: 314px; height: 234px; }
-        .ab-img-br { right: -20px; bottom: -20px; width: 332px; height: 248px; }
+        /* ── Separador vertical entre paneles ─────────────── */
+        .ab-panel-sep {
+          position: absolute;
+          left: 0;
+          top: 15%;
+          height: 70%;
+          width: 1px;
+          background: linear-gradient(
+            to bottom,
+            transparent,
+            rgba(247,244,241,0.08) 30%,
+            rgba(247,244,241,0.08) 70%,
+            transparent
+          );
+        }
 
-        /* ── Placeholder de imagen — dark gradient cálido ──
-         * Simula fotografía B&W de alta calidad.
-         * Reemplazar con next/image o <img> cuando haya screenshots reales.
-         * El gradient usa los tonos de la paleta oscura (cálido, no frío).
-         */
-        .ab-img-placeholder {
+        /* ═══════════════════════════════════════════════════════
+           PANEL 1 — Bio + Video
+        ═══════════════════════════════════════════════════════ */
+        .ab-p1 {
+          gap: 80px;
+          justify-content: center;
+        }
+
+        .ab-p1-text {
+          flex: 0 0 auto;
+          max-width: 500px;
+        }
+
+        .ab-p1-heading {
+          font-family: var(--font-serif);
+          font-size: clamp(40px, 5vw, 68px);
+          line-height: 1.0;
+          color: #f7f4f1;
+          font-style: italic;
+          margin-bottom: 28px;
+        }
+        .ab-p1-heading em {
+          color: #f71422;
+          font-style: normal;
+        }
+
+        .ab-p1-body {
+          font-family: var(--font-sans);
+          font-size: 15px;
+          line-height: 1.8;
+          color: rgba(247,244,241,0.62);
+          max-width: 440px;
+        }
+        .ab-p1-body strong {
+          color: #f7f4f1;
+          font-weight: 600;
+        }
+
+        .ab-video-wrap {
+          flex-shrink: 0;
+          width: clamp(200px, 22vw, 340px);
+          aspect-ratio: 478 / 850;
+          border-radius: 20px;
+          overflow: hidden;
+          position: relative;
+          box-shadow: 0 32px 80px rgba(0,0,0,0.5);
+        }
+
+        .ab-video {
           width: 100%;
           height: 100%;
-          position: relative;
+          object-fit: cover;
+          display: block;
         }
 
-        /* Gradientes distintos por slot */
-        .ab-img-tl .ab-img-placeholder {
-          background: linear-gradient(145deg, #1c1714 0%, #2e2926 55%, #201d1b 100%);
-        }
-        .ab-img-tr .ab-img-placeholder {
-          background: linear-gradient(220deg, #181412 0%, #232221 50%, #1a1614 100%);
-        }
-        .ab-img-bl .ab-img-placeholder {
-          background: linear-gradient(135deg, #1a1817 0%, #292422 60%, #161210 100%);
-        }
-        .ab-img-br .ab-img-placeholder {
-          background: linear-gradient(160deg, #201e1c 0%, #161311 55%, #1e1b19 100%);
-        }
-
-        /* Textura sutil sobre el placeholder */
-        .ab-img-placeholder::after {
-          content: '';
+        .ab-video-overlay {
           position: absolute;
           inset: 0;
-          background: repeating-radial-gradient(
-            circle at 30% 40%,
-            rgba(247,244,241,0.018) 0px,
-            transparent 2px
-          );
+          background: linear-gradient(to bottom, transparent 60%, rgba(13,11,10,0.45) 100%);
           pointer-events: none;
         }
 
-        /* ── Tag de tipo de proyecto ── */
-        .ab-tag {
-          position: absolute;
-          background: #f71422;
-          color: #f7f4f1;
-          font-family: var(--font-sans);
-          font-size: 9px;
-          font-weight: 600;
-          letter-spacing: 0.24em;
-          text-transform: uppercase;
-          padding: 5px 10px;
-          border-radius: 3px;
-          left: 12px;
-          white-space: nowrap;
-          z-index: 3;
+        /* ═══════════════════════════════════════════════════════
+           PANEL 2 — Tech Stack
+        ═══════════════════════════════════════════════════════ */
+        .ab-p2 {
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          padding-left: 100px;
         }
 
-        /* TL: tag arriba (visible desde el panel) */
-        .ab-img-tl .ab-tag { bottom: 12px; }
-        .ab-img-tr .ab-tag { bottom: 12px; }
-        .ab-img-bl .ab-tag { top: 12px; }
-        .ab-img-br .ab-tag { top: 12px; }
+        .ab-p2-heading {
+          font-family: var(--font-serif);
+          font-size: clamp(36px, 4.5vw, 62px);
+          color: #f7f4f1;
+          font-style: italic;
+          margin-bottom: 48px;
+          line-height: 1.0;
+        }
+        .ab-p2-heading em { color: #f71422; font-style: normal; }
 
-        /* ── Page number ── */
-        .ab-page-num {
-          position: absolute;
-          bottom: 28px;
-          left: 140px; /* despejar SideNav */
+        .ab-stack-grid {
+          display: grid;
+          grid-template-columns: repeat(4, 1fr);
+          gap: 0;
+          width: 100%;
+          max-width: 880px;
+        }
+
+        .ab-stack-col {
+          padding-right: 32px;
+          border-right: 1px solid rgba(247,244,241,0.07);
+        }
+        .ab-stack-col:last-child { border-right: none; padding-right: 0; }
+        .ab-stack-col:not(:first-child) { padding-left: 32px; }
+
+        .ab-stack-col-title {
           font-family: var(--font-sans);
           font-size: 10px;
-          font-weight: 500;
+          font-weight: 600;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: rgba(13, 11, 10, 0.22);
+          color: #f71422;
+          margin-bottom: 20px;
         }
 
-        /* ── Tablet — reduce cards pero mantiene composición ─────── */
-        @media (max-width: 1100px) {
-          .ab-wrapper { height: 680px; }
-          .ab-img-tl { width: 264px; height: 196px; }
-          .ab-img-tr { width: 278px; height: 210px; }
-          .ab-img-bl { width: 256px; height: 190px; }
-          .ab-img-br { width: 270px; height: 202px; }
-          .ab-center-outer { height: 520px; margin-top: -260px; }
+        .ab-stack-item {
+          font-family: var(--font-sans);
+          font-size: 14px;
+          color: rgba(247,244,241,0.7);
+          padding: 7px 0;
+          border-bottom: 1px solid rgba(247,244,241,0.05);
+          line-height: 1.4;
+        }
+        .ab-stack-item:last-child { border-bottom: none; }
+
+        /* ═══════════════════════════════════════════════════════
+           PANEL 3 — Soft Skills
+        ═══════════════════════════════════════════════════════ */
+        .ab-p3 {
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          padding-left: 100px;
         }
 
-        /* ── Mobile ─────────────────────────────────────────────── */
+        .ab-p3-heading {
+          font-family: var(--font-serif);
+          font-size: clamp(36px, 4.5vw, 62px);
+          color: #f7f4f1;
+          font-style: italic;
+          margin-bottom: 48px;
+          line-height: 1.0;
+        }
+        .ab-p3-heading em { color: #f71422; font-style: normal; }
+
+        .ab-skills-list {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 0;
+          max-width: 760px;
+          width: 100%;
+        }
+
+        .ab-skill-item {
+          display: flex;
+          align-items: baseline;
+          gap: 20px;
+          padding: 18px 0;
+          border-bottom: 1px solid rgba(247,244,241,0.06);
+        }
+        .ab-skill-item:nth-child(odd) { padding-right: 48px; }
+        .ab-skill-item:nth-child(even) {
+          padding-left: 48px;
+          border-left: 1px solid rgba(247,244,241,0.06);
+        }
+
+        .ab-skill-num {
+          font-family: var(--font-sans);
+          font-size: 10px;
+          font-weight: 600;
+          color: #f71422;
+          letter-spacing: 0.15em;
+          flex-shrink: 0;
+        }
+
+        .ab-skill-label {
+          font-family: var(--font-sans);
+          font-size: 16px;
+          color: rgba(247,244,241,0.8);
+          line-height: 1.3;
+        }
+
+        /* ═══════════════════════════════════════════════════════
+           PANEL 4 — Fotografía
+        ═══════════════════════════════════════════════════════ */
+        .ab-p4 {
+          flex-direction: column;
+          justify-content: center;
+          align-items: flex-start;
+          gap: 36px;
+          padding-left: 100px;
+        }
+
+        .ab-p4-top {
+          display: flex;
+          align-items: flex-end;
+          justify-content: space-between;
+          width: 100%;
+          max-width: 820px;
+        }
+
+        .ab-p4-heading {
+          font-family: var(--font-serif);
+          font-size: clamp(36px, 4.5vw, 62px);
+          color: #f7f4f1;
+          font-style: italic;
+          line-height: 1.0;
+        }
+        .ab-p4-heading em { color: #f71422; font-style: normal; }
+
+        .ab-badge {
+          width: 80px;
+          height: 80px;
+          object-fit: contain;
+          opacity: 0.85;
+          flex-shrink: 0;
+        }
+
+        .ab-photo-grid {
+          display: flex;
+          gap: 14px;
+          width: 100%;
+          max-width: 820px;
+          overflow: hidden;
+        }
+
+        .ab-photo-item {
+          flex-shrink: 0;
+          border-radius: 12px;
+          overflow: hidden;
+          background: rgba(247,244,241,0.04);
+        }
+        .ab-photo-item:first-child {
+          width: clamp(200px, 22vw, 300px);
+          height: 360px;
+        }
+        .ab-photo-item:not(:first-child) {
+          width: clamp(130px, 13vw, 190px);
+          height: 360px;
+        }
+        .ab-photo-item img {
+          width: 100%;
+          height: 100%;
+          object-fit: cover;
+          display: block;
+          transition: transform 0.6s ease;
+        }
+        .ab-photo-item:hover img { transform: scale(1.04); }
+
+        /* ═══════════════════════════════════════════════════════
+           PANEL 5 — Fortalezas + Debilidad
+        ═══════════════════════════════════════════════════════ */
+        .ab-p5 {
+          gap: 80px;
+          align-items: flex-start;
+          padding-top: 100px;
+          padding-left: 100px;
+        }
+
+        .ab-p5-left {
+          flex: 1;
+          max-width: 500px;
+        }
+
+        .ab-p5-heading {
+          font-family: var(--font-serif);
+          font-size: clamp(36px, 4.5vw, 62px);
+          color: #f7f4f1;
+          font-style: italic;
+          margin-bottom: 40px;
+          line-height: 1.0;
+        }
+        .ab-p5-heading em { color: #f71422; font-style: normal; }
+
+        .ab-strength-item {
+          display: flex;
+          gap: 16px;
+          padding: 16px 0;
+          border-bottom: 1px solid rgba(247,244,241,0.06);
+          align-items: flex-start;
+        }
+        .ab-strength-item:last-child { border-bottom: none; }
+
+        .ab-strength-icon {
+          color: #f71422;
+          font-size: 8px;
+          margin-top: 5px;
+          flex-shrink: 0;
+        }
+
+        .ab-strength-title {
+          font-family: var(--font-sans);
+          font-size: 15px;
+          font-weight: 600;
+          color: #f7f4f1;
+          margin-bottom: 3px;
+        }
+
+        .ab-strength-desc {
+          font-family: var(--font-sans);
+          font-size: 13px;
+          color: rgba(247,244,241,0.45);
+          line-height: 1.5;
+        }
+
+        .ab-p5-right {
+          flex: 0 0 auto;
+          max-width: 320px;
+          padding-top: 88px;
+        }
+
+        .ab-weakness-label {
+          font-family: var(--font-sans);
+          font-size: 10px;
+          font-weight: 600;
+          letter-spacing: 0.22em;
+          text-transform: uppercase;
+          color: rgba(247,244,241,0.3);
+          margin-bottom: 16px;
+        }
+
+        .ab-weakness-quote {
+          font-family: var(--font-serif);
+          font-size: clamp(17px, 2vw, 24px);
+          font-style: italic;
+          color: rgba(247,244,241,0.52);
+          line-height: 1.6;
+          border-left: 2px solid rgba(247,20,34,0.35);
+          padding-left: 22px;
+          margin: 0;
+        }
+        .ab-weakness-quote em {
+          color: #f71422;
+          font-style: normal;
+        }
+
+        /* ── Mobile — stack vertical ─────────────────────────── */
         @media (max-width: 767px) {
           .ab-section {
-            padding: 72px 24px 80px 80px;
+            height: auto;
+            overflow: visible;
           }
-
-          .ab-label { left: 80px; }
-          .ab-page-num { left: 80px; }
-
-          /* En mobile: layout lineal, imágenes ocultas */
-          .ab-wrapper {
+          .ab-track {
+            flex-direction: column;
             width: 100%;
             height: auto;
           }
-
-          .ab-center-outer {
-            position: relative;
-            left: auto;
-            top: auto;
+          .ab-panel {
             width: 100%;
             height: auto;
-            margin: 0;
+            min-height: 100dvh;
+            padding: 80px 24px 60px;
+            flex-direction: column;
+            gap: 40px;
           }
-
-          .ab-center-inner {
-            height: auto;
-          }
-
-          .ab-center-bg {
-            border-radius: 16px;
-          }
-
-          .ab-center-content {
-            padding: 36px 28px;
-          }
-
-          .ab-img-slot {
-            display: none;
-          }
+          .ab-p1 { flex-direction: column; gap: 40px; }
+          .ab-video-wrap { width: 65%; align-self: center; }
+          .ab-p2, .ab-p3, .ab-p4, .ab-p5 { padding-left: 24px; }
+          .ab-stack-grid { grid-template-columns: 1fr 1fr; }
+          .ab-stack-col { border-right: none; padding: 0 0 24px 0 !important; }
+          .ab-skills-list { grid-template-columns: 1fr; }
+          .ab-skill-item:nth-child(even) { border-left: none; padding-left: 0; }
+          .ab-p5 { flex-direction: column; gap: 40px; padding-top: 80px; }
+          .ab-p5-right { padding-top: 0; max-width: 100%; }
+          .ab-panel-sep { display: none; }
+          .ab-photo-grid { flex-wrap: wrap; }
+          .ab-photo-item,
+          .ab-photo-item:first-child { width: 100%; height: 240px; }
         }
       `}</style>
 
-      {/* Label */}
-      <span className="ab-label">III. ABOUT</span>
+      {/* ── Track horizontal ──────────────────────────────────── */}
+      <div ref={trackRef} className="ab-track">
 
-      {/* ── Composición principal ─────────────────────────────────── */}
-      <div className="ab-wrapper">
+        {/* ════════════════════════════════════════════════════════
+            PANEL 1 — Bio + Video
+        ════════════════════════════════════════════════════════ */}
+        <div className="ab-panel ab-p1">
+          <span className="ab-panel-num">01 / 05</span>
 
-        {/* ── Imágenes esquinas ── */}
-        {CORNERS.map(({ cls, tag }) => (
-          <div key={cls} className={`ab-img-slot ${cls}`}>
-            {/* Reemplazar por <Image> de next/image con screenshot real */}
-            <div className="ab-img-placeholder" aria-hidden="true" />
-            <span className="ab-tag">• {tag}</span>
+          <div className="ab-p1-text">
+            <div className="ab-eyebrow ab-p1-reveal">Sobre mí</div>
+            <h2 className="ab-p1-heading ab-p1-reveal">
+              Construyo<br />
+              productos que<br />
+              <em>importan.</em>
+            </h2>
+            <p className="ab-p1-body ab-p1-reveal">
+              Soy <strong>Gonzalo Palomo</strong>, desarrollador full-stack
+              y diseñador de producto basado en Argentina.
+              <br /><br />
+              Disfruto de proyectos donde el diseño, la tecnología
+              y la estrategia convergen — desde una landing que convierte
+              hasta un SaaS que escala. Me muevo igual de cómodo
+              en Figma que en una terminal.
+              <br /><br />
+              Trabajo de forma <strong>remota, autónoma y con enfoque en resultados</strong>.
+              Si tenés una idea, yo te ayudo a convertirla en producto.
+            </p>
           </div>
-        ))}
 
-        {/* ── Panel central ── */}
-        <div className="ab-center-outer">
-          <div className="ab-center-inner">
+          <div className="ab-video-wrap ab-p1-reveal">
+            <video
+              className="ab-video"
+              src={VIDEO_URL}
+              autoPlay
+              muted
+              loop
+              playsInline
+            />
+            <div className="ab-video-overlay" />
+          </div>
+        </div>
 
-            {/* Capa fondo — z:2, debajo de imágenes */}
-            <div className="ab-center-bg" aria-hidden="true" />
+        {/* ════════════════════════════════════════════════════════
+            PANEL 2 — Tech Stack
+        ════════════════════════════════════════════════════════ */}
+        <div className="ab-panel ab-p2">
+          <div className="ab-panel-sep" aria-hidden="true" />
+          <span className="ab-panel-num">02 / 05</span>
 
-            {/* Capa contenido — z:4, siempre sobre imágenes */}
-            <div className="ab-center-content">
+          <div className="ab-eyebrow ab-reveal">Stack técnico</div>
+          <h2 className="ab-p2-heading ab-reveal">
+            Herramientas<br />
+            que <em>domino.</em>
+          </h2>
 
-              {/* Eyebrow */}
-              <span className="ab-eyebrow">
-                <span className="ab-eyebrow-line" aria-hidden="true" />
-                Sobre mí
-                <span className="ab-eyebrow-line" aria-hidden="true" />
-              </span>
-
-              {/* Heading */}
-              <h2 className="ab-heading">
-                Disfruto de<br />
-                <em>proyectos como</em>
-              </h2>
-
-              {/* Lista */}
-              <ul className="ab-list">
-                {SERVICES.map((service, i) => (
-                  <li key={i} className="ab-list-item">
-                    <span className="ab-list-dash" aria-hidden="true">—</span>
-                    {service}
-                  </li>
+          <div className="ab-stack-grid">
+            {TECH_STACK.map((col) => (
+              <div key={col.col} className="ab-stack-col ab-reveal">
+                <div className="ab-stack-col-title">{col.col}</div>
+                {col.items.map((item) => (
+                  <div key={item} className="ab-stack-item">{item}</div>
                 ))}
-              </ul>
+              </div>
+            ))}
+          </div>
+        </div>
 
-              {/* CTA */}
-              <a href="#projects" className="ab-cta">
-                Ver proyectos
-                <span className="ab-cta-arrow">↗</span>
-              </a>
+        {/* ════════════════════════════════════════════════════════
+            PANEL 3 — Soft Skills
+        ════════════════════════════════════════════════════════ */}
+        <div className="ab-panel ab-p3">
+          <div className="ab-panel-sep" aria-hidden="true" />
+          <span className="ab-panel-num">03 / 05</span>
 
+          <div className="ab-eyebrow ab-reveal">Habilidades blandas</div>
+          <h2 className="ab-p3-heading ab-reveal">
+            Lo que no se<br />
+            ve en el <em>código.</em>
+          </h2>
+
+          <div className="ab-skills-list">
+            {SOFT_SKILLS.map((s) => (
+              <div key={s.num} className="ab-skill-item ab-reveal">
+                <span className="ab-skill-num">{s.num}</span>
+                <span className="ab-skill-label">{s.label}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════════════════
+            PANEL 4 — Fotografía
+        ════════════════════════════════════════════════════════ */}
+        <div className="ab-panel ab-p4">
+          <div className="ab-panel-sep" aria-hidden="true" />
+          <span className="ab-panel-num">04 / 05</span>
+
+          <div className="ab-p4-top ab-reveal">
+            <div>
+              <div className="ab-eyebrow">Fotografía</div>
+              <h2 className="ab-p4-heading">
+                Una lente,<br />
+                otra <em>perspectiva.</em>
+              </h2>
             </div>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={BADGE_URL} alt="Achievement badge" className="ab-badge" />
+          </div>
+
+          <div className="ab-photo-grid ab-reveal">
+            {allPhotos.slice(0, 5).map((photo, i) => (
+              <div key={photo.public_id + i} className="ab-photo-item">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={photo.url}
+                  alt={`Fotografía ${i + 1}`}
+                  loading="lazy"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* ════════════════════════════════════════════════════════
+            PANEL 5 — Fortalezas + Debilidad
+        ════════════════════════════════════════════════════════ */}
+        <div className="ab-panel ab-p5">
+          <div className="ab-panel-sep" aria-hidden="true" />
+          <span className="ab-panel-num">05 / 05</span>
+
+          <div className="ab-p5-left">
+            <div className="ab-eyebrow ab-reveal">Fortalezas</div>
+            <h2 className="ab-p5-heading ab-reveal">
+              Lo que me<br />
+              hace <em>diferente.</em>
+            </h2>
+
+            {STRENGTHS.map((s) => (
+              <div key={s.title} className="ab-strength-item ab-reveal">
+                <span className="ab-strength-icon">{s.icon}</span>
+                <div>
+                  <div className="ab-strength-title">{s.title}</div>
+                  <div className="ab-strength-desc">{s.desc}</div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="ab-p5-right ab-reveal">
+            <div className="ab-weakness-label">Mi debilidad honesta</div>
+            <blockquote className="ab-weakness-quote">
+              "A veces me pierdo en los detalles — quiero que todo esté{" "}
+              <em>perfecto</em> antes de publicar. Estoy aprendiendo que{" "}
+              hecho y mejorable supera a perfecto y tardío."
+            </blockquote>
           </div>
         </div>
 
       </div>
 
-      <span className="ab-page-num">III.</span>
+      {/* ── Dots indicador ────────────────────────────────────── */}
+      <div className="ab-dots" aria-hidden="true">
+        {[0, 1, 2, 3, 4].map((i) => (
+          <div key={i} className="ab-dot" />
+        ))}
+      </div>
     </section>
   );
 }

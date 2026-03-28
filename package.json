@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
+    "cloudinary": "^2.9.0",
     "framer-motion": "^11.18.2",
     "gsap": "^3.12.7",
     "lenis": "^1.2.3",

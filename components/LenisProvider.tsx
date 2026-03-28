@@ -12,6 +12,7 @@
 import { useEffect } from "react";
 import Lenis from "lenis";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 interface LenisProviderProps {
   children: React.ReactNode;
@@ -32,7 +33,13 @@ export default function LenisProvider({ children }: LenisProviderProps) {
 
     gsap.ticker.lagSmoothing(0);
 
+    // ── Notificar a ScrollTrigger en cada frame de Lenis ──────────
+    // Necesario para que los ScrollTriggers (especialmente horizontal)
+    // recalculen posiciones cuando Lenis interpola el scroll.
+    lenis.on("scroll", ScrollTrigger.update);
+
     return () => {
+      lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();
     };
   }, []);
