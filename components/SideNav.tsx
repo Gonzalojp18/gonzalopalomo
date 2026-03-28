@@ -1,56 +1,86 @@
 "use client";
 
-import { useState, useRef } from "react";
-import { gsap, useGSAP } from "@/lib/gsap";
+import { useState, useRef, useEffect } from "react";
+import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 import Link from "next/link";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-const navLinks = [
-  { num: "I.", label: "INTRO", href: "#hero" },
-  { num: "II.", label: "MANIFESTO", href: "#manifesto" },
-  { num: "III.", label: "ABOUT", href: "#about" },
-  { num: "IV.", label: "WORK", href: "#work" },
-  { num: "V.", label: "PROJECTS", href: "#projects" },
+const NAV_LINKS = [
+  { num: "I.", label: "HOME",       href: "#hero"       },
+  { num: "II.", label: "MANIFIESTO", href: "#manifesto"  },
+  { num: "III.", label: "ABOUT",     href: "#about"      },
+  { num: "IV.", label: "PROYECTOS", href: "#proyectos"  },
 ];
 
+const SECTION_IDS = ["hero", "manifesto", "about", "proyectos"];
+
 export default function SideNav() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [activeLink, setActiveLink] = useState(0); // Optional: sync with scroll later
-  const overlayRef = useRef<HTMLDivElement>(null);
+  const [isOpen, setIsOpen]       = useState(false);
+  const [activeIndex, setActiveIndex] = useState(0);
+  const overlayRef  = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLElement>(null);
+  const barFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
 
-  // Initialize GSAP ScrollTrigger to update active link
-  useGSAP(() => {
-    // This can be enhanced later to detect actual sections if they have IDs
-  }, { scope: containerRef });
+  // ── Scroll-driven: activa sección + llena la barra de progreso ───
+  useEffect(() => {
+    const triggers: ReturnType<typeof ScrollTrigger.create>[] = [];
 
-  // Handle Menu Overlay Animation
+    SECTION_IDS.forEach((id, i) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+
+      const st = ScrollTrigger.create({
+        trigger: el,
+        start: "top 55%",
+        end:   "bottom 55%",
+        onEnter:     () => setActiveIndex(i),
+        onEnterBack: () => setActiveIndex(i),
+        onUpdate: (self) => {
+          const fill = barFillRefs.current[i];
+          if (fill) gsap.set(fill, { scaleY: self.progress });
+        },
+        onLeave: () => {
+          const fill = barFillRefs.current[i];
+          if (fill) gsap.set(fill, { scaleY: 1 });
+        },
+        onLeaveBack: () => {
+          const fill = barFillRefs.current[i];
+          if (fill) gsap.set(fill, { scaleY: 0 });
+        },
+      });
+
+      triggers.push(st);
+    });
+
+    return () => triggers.forEach((t) => t.kill());
+  }, []);
+
+  // ── Overlay animation ─────────────────────────────────────────────
   useGSAP(() => {
     if (!overlayRef.current) return;
-    
     if (isOpen) {
-      gsap.to(overlayRef.current, {
-        autoAlpha: 1,
-        duration: 0.6,
-        ease: "power3.inOut"
-      });
-      gsap.fromTo(".overlay-link", 
+      gsap.to(overlayRef.current, { autoAlpha: 1, duration: 0.6, ease: "power3.inOut" });
+      gsap.fromTo(
+        ".overlay-link",
         { y: 30, opacity: 0 },
         { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: "power3.out", delay: 0.2 }
       );
     } else {
-      gsap.to(overlayRef.current, {
-        autoAlpha: 0,
-        duration: 0.5,
-        ease: "power3.inOut"
-      });
+      gsap.to(overlayRef.current, { autoAlpha: 0, duration: 0.5, ease: "power3.inOut" });
     }
   }, [isOpen]);
+
+  // ── Scroll suave al hacer click ───────────────────────────────────
+  const handleNavClick = (href: string) => {
+    const id = href.replace("#", "");
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: "smooth" });
+    setIsOpen(false);
+  };
 
   return (
     <nav ref={containerRef} className="side-nav-container">
       <style>{`
-        /* ── Side Nav Fixed Bar ── */
+        /* ── Side Nav ── */
         .side-nav-container {
           position: fixed;
           top: 0;
@@ -60,17 +90,18 @@ export default function SideNav() {
           z-index: 50;
           display: flex;
           flex-direction: column;
-          background-color: var(--color-dark); /* Fondo oscuro como en la imagen */
-          border-right: 1px solid rgba(247, 244, 241, 0.05);
+          background-color: var(--color-dark);
+          border-right: 1px solid rgba(247,244,241,0.05);
         }
 
-        /* ── Hamburger Icon ── */
+        /* ── Hamburger ── */
         .menu-toggle-wrap {
-          height: 100px; /* Alto fijo para el botón del menú */
+          height: 100px;
           display: flex;
           justify-content: center;
           align-items: center;
-          border-bottom: 1px solid rgba(247, 244, 241, 0.08); /* Línea divisoria sutil */
+          border-bottom: 1px solid rgba(247,244,241,0.08);
+          flex-shrink: 0;
         }
 
         .menu-toggle {
@@ -90,22 +121,14 @@ export default function SideNav() {
         .menu-line {
           width: 30px;
           height: 2px;
-          background-color: #f7f4f1; /* Off-white */
-          transition: transform 0.4s cubic-bezier(0.25, 1, 0.5, 1), background-color 0.4s;
+          background-color: #f7f4f1;
+          transition: transform 0.4s cubic-bezier(0.25,1,0.5,1), background-color 0.3s;
         }
+        .menu-toggle:hover .menu-line { background-color: #f71422; }
+        .menu-toggle.is-open .line-1 { transform: translateY(8px) rotate(45deg); }
+        .menu-toggle.is-open .line-2 { transform: translateY(-8px) rotate(-45deg); }
 
-        .menu-toggle:hover .menu-line {
-          background-color: var(--color-accent); /* Acento naranja */
-        }
-
-        .menu-toggle.is-open .line-1 {
-          transform: translateY(8px) rotate(45deg);
-        }
-        .menu-toggle.is-open .line-2 {
-          transform: translateY(-8px) rotate(-45deg);
-        }
-
-        /* ── Vertical Nav Links ── */
+        /* ── Links verticales ── */
         .vertical-links {
           display: flex;
           flex-direction: column;
@@ -113,13 +136,14 @@ export default function SideNav() {
         }
 
         .v-link {
+          position: relative;
           writing-mode: vertical-rl;
           text-orientation: mixed;
           font-family: var(--font-sans);
-          font-size: 14px; /* Un poco más grande para mejor lectura */
+          font-size: 10px;
           font-weight: 600;
-          letter-spacing: 0.15em;
-          color: rgba(247, 244, 241, 0.3);
+          letter-spacing: 0.18em;
+          color: rgba(247,244,241,0.28);
           text-transform: uppercase;
           cursor: pointer;
           display: flex;
@@ -127,97 +151,110 @@ export default function SideNav() {
           align-items: center;
           justify-content: center;
           padding: 24px 0;
-          border-bottom: 1px solid rgba(247, 244, 241, 0.08); /* Línea divisoria */
-          transition: color 0.4s ease, background-color 0.4s ease;
+          border-bottom: 1px solid rgba(247,244,241,0.06);
+          transition: color 0.35s ease;
+          user-select: none;
         }
 
-        .v-link:hover, .v-link.is-active {
-          color: #f7f4f1;
+        .v-link:hover,
+        .v-link.is-active { color: #f7f4f1; }
+
+        /* ── Barra de progreso ── */
+        /* Track: línea sutil sobre el borde derecho del nav */
+        .v-progress-track {
+          position: absolute;
+          right: 0;
+          top: 0;
+          width: 2px;
+          height: 100%;
+          background: rgba(247,244,241,0.06);
+          overflow: hidden;
         }
 
+        /* Fill: se escala de 0 → 1 en Y (transform-origin top) via GSAP */
+        .v-progress-fill {
+          position: absolute;
+          inset: 0;
+          background: #f71422;
+          transform-origin: top center;
+          transform: scaleY(0);
+          will-change: transform;
+        }
+
+        /* ── Número ── */
         .v-num {
           display: inline-block;
-          transform: rotate(180deg); /* Para que se lea bien en vertical-rl */
-          text-orientation: sideways;
+          transform: rotate(180deg);
+          color: #f71422;
+          font-size: 9px;
+          margin-bottom: 8px;
+          opacity: 0.7;
         }
+        .v-link.is-active .v-num { opacity: 1; }
 
+        /* ── Label (expand on hover/active) ── */
         .v-label-wrap {
           display: inline-block;
           overflow: hidden;
           max-height: 0;
           opacity: 0;
-          transition: max-height 0.4s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s ease;
           transform: rotate(180deg);
+          transition:
+            max-height 0.4s cubic-bezier(0.25,1,0.5,1),
+            opacity 0.3s ease;
           margin-bottom: 0;
-        }
-
-        .v-label {
-          position: relative;
-        }
-
-        .v-link.is-active .v-label::after {
-          content: "";
-          position: absolute;
-          right: -8px; /* Arriba del texto visualmente */
-          top: 0;
-          width: 2px;
-          height: 100%;
-          background-color: var(--color-accent);
         }
 
         .v-link:hover .v-label-wrap,
         .v-link.is-active .v-label-wrap {
-          max-height: 140px;
+          max-height: 160px;
           opacity: 1;
-          margin-bottom: 16px;
+          margin-bottom: 12px;
         }
-        
-        /* ── Let's Connect Block ── */
+
+        /* ── Connect block ── */
         .connect-block {
-          height: 160px;
-          background-color: #ff9d5c; /* Color naranja suave de la imagen */
+          height: 120px;
+          background-color: #f71422;
           display: flex;
           justify-content: center;
           align-items: center;
           cursor: pointer;
-          transition: background-color 0.3s ease;
+          transition: background-color 0.3s ease, opacity 0.3s ease;
+          text-decoration: none;
+          flex-shrink: 0;
         }
-        
-        .connect-block:hover {
-          background-color: #f71422; /* El accent al hacer hover */
-          color: #f7f4f1;
-        }
-        
+        .connect-block:hover { opacity: 0.85; }
+
         .connect-text-wrap {
           writing-mode: vertical-rl;
           transform: rotate(180deg);
           display: flex;
           align-items: center;
-          gap: 12px;
+          gap: 10px;
           font-family: var(--font-sans);
           font-weight: 700;
-          font-size: 13px;
-          letter-spacing: 0.1em;
-          color: var(--color-dark);
-        }
-        
-        .connect-block:hover .connect-text-wrap {
+          font-size: 11px;
+          letter-spacing: 0.12em;
+          text-transform: uppercase;
           color: #f7f4f1;
         }
-        
+
         .connect-arrow {
           display: inline-block;
-          transform: rotate(45deg); /* flecha apuntando top-right rel. al texto vertical */
+          transform: rotate(45deg);
           font-weight: bold;
-          font-size: 16px;
+          font-size: 14px;
         }
+
+        /* ── Fullscreen Overlay ── */
         .menu-overlay {
           position: fixed;
           top: 0;
           left: 0;
           width: 100vw;
           height: 100vh;
-          background-color: #0d0b0a; /* Dark base */
+          background-color: #0d0b0a;
           z-index: 40;
           display: flex;
           align-items: center;
@@ -229,7 +266,7 @@ export default function SideNav() {
         .overlay-nav {
           display: flex;
           flex-direction: column;
-          gap: 24px;
+          gap: 20px;
         }
 
         .overlay-link {
@@ -238,7 +275,6 @@ export default function SideNav() {
           color: #f7f4f1;
           text-decoration: none;
           line-height: 1;
-          position: relative;
           display: flex;
           align-items: center;
           gap: 24px;
@@ -247,7 +283,7 @@ export default function SideNav() {
 
         .overlay-num {
           font-family: var(--font-sans);
-          font-size: clamp(14px, 2vw, 20px);
+          font-size: clamp(12px, 1.5vw, 18px);
           color: #f71422;
           font-weight: 500;
         }
@@ -261,34 +297,27 @@ export default function SideNav() {
           content: '';
           position: absolute;
           left: 0;
-          bottom: 0px;
+          bottom: 0;
           width: 0%;
           height: 1px;
           background-color: #f71422;
-          transition: width 0.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+          transition: width 0.45s cubic-bezier(0.25,0.1,0.25,1);
         }
+        .overlay-link:hover .overlay-link-text::after { width: 100%; }
 
-        .overlay-link:hover .overlay-link-text::after {
-          width: 100%;
-        }
-
-        /* Ocultar en mobile si se desea que el layout cambie drásticamente, 
-           pero el requerimiento pide un menú pegado a la izq. Reducimos el ancho. */
+        /* ── Mobile ── */
         @media (max-width: 767px) {
-          .side-nav-container {
-            width: 56px;
-            padding: 24px 0;
-          }
-          .v-link {
-            font-size: 10px;
-          }
+          .side-nav-container { width: 52px; }
+          .v-link { font-size: 9px; padding: 20px 0; }
+          .connect-block { height: 90px; }
+          .connect-text-wrap { font-size: 9px; }
         }
       `}</style>
 
-      {/* Hamburger Menu Toggle */}
+      {/* ── Hamburger ── */}
       <div className="menu-toggle-wrap">
-        <button 
-          className={`menu-toggle ${isOpen ? 'is-open' : ''}`}
+        <button
+          className={`menu-toggle ${isOpen ? "is-open" : ""}`}
           onClick={() => setIsOpen(!isOpen)}
           aria-label="Toggle Menu"
         >
@@ -297,14 +326,25 @@ export default function SideNav() {
         </button>
       </div>
 
-      {/* Vertical Navigation Lines */}
+      {/* ── Links con barra de progreso ── */}
       <div className="vertical-links">
-        {navLinks.map((link, index) => (
-          <div 
-            key={link.num} 
-            className={`v-link ${activeLink === index ? 'is-active' : ''}`}
-            onMouseEnter={() => setActiveLink(index)} // For preview effect
+        {NAV_LINKS.map((link, i) => (
+          <div
+            key={link.num}
+            className={`v-link ${activeIndex === i ? "is-active" : ""}`}
+            onClick={() => handleNavClick(link.href)}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => e.key === "Enter" && handleNavClick(link.href)}
           >
+            {/* Barra de progreso — borde derecho */}
+            <span className="v-progress-track">
+              <span
+                className="v-progress-fill"
+                ref={(el) => { barFillRefs.current[i] = el; }}
+              />
+            </span>
+
             <span className="v-label-wrap">
               <span className="v-label">{link.label}</span>
             </span>
@@ -312,27 +352,27 @@ export default function SideNav() {
           </div>
         ))}
       </div>
-      
-      {/* Bottom Connect Block */}
-      <Link href="#contact" className="connect-block">
+
+      {/* ── Let's Connect ── */}
+      <Link href="#hero" className="connect-block" onClick={() => handleNavClick("#hero")}>
         <span className="connect-text-wrap">
-          LET'S CONNECT <span className="connect-arrow">↗</span>
+          CONNECT <span className="connect-arrow">↗</span>
         </span>
       </Link>
 
-      {/* Fullscreen Overlay Menu */}
+      {/* ── Overlay fullscreen ── */}
       <div ref={overlayRef} className="menu-overlay">
         <nav className="overlay-nav">
-          {navLinks.map((link, index) => (
-            <Link 
-              key={link.num} 
-              href={link.href} 
+          {NAV_LINKS.map((link) => (
+            <a
+              key={link.num}
+              href={link.href}
               className="overlay-link"
-              onClick={() => setIsOpen(false)}
+              onClick={() => handleNavClick(link.href)}
             >
               <span className="overlay-num">{link.num}</span>
               <span className="overlay-link-text">{link.label}</span>
-            </Link>
+            </a>
           ))}
         </nav>
       </div>

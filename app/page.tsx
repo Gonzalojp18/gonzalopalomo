@@ -20,22 +20,11 @@ export default function Home() {
     <main>
       {/* ── FASE 1: CONTEXTO Y VISIÓN ─────────────────────────── */}
 
-      {/* P.001 — Identidad */}
-      <Hero />
-
-      {/* P.002 — Filosofía */}
-      <Manifesto />
-
-      {/* P.003 — About / Servicios */}
-      <About />
-
-      {/* P.004 — Marquee de skills / servicios */}
+      <div id="hero"><Hero /></div>
+      <div id="manifesto"><Manifesto /></div>
+      <div id="about"><About /></div>
       <Marquee />
-
-      {/* P.005 — Proyectos con stacking effect */}
-      <StackingProjects />
-
-      {/* P.006 — Footer */}
+      <div id="proyectos"><StackingProjects /></div>
       <Footer />
     </main>
   );
