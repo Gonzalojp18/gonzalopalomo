@@ -27,7 +27,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 const TECH_STACK = [
   {
     col: "Frontend",
-    items: ["Next.js / React", "TypeScript", "Tailwind CSS v4", "GSAP + Framer Motion"],
+    items: ["Next.js / React", "TypeScript", "Js", "Tailwind CSS v4", "GSAP + Framer Motion", "HTML5/CCS3", "MaterialUI", "Redux"],
   },
   {
     col: "Backend & API",

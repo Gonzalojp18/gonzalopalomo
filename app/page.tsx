@@ -15,6 +15,7 @@ import Marquee from "@/components/Marquee";
 import StackingProjects from "@/components/StackingProjects";
 import Footer from "@/components/Footer";
 import ContactModal from "@/components/ContactModal";
+import LoadingScreen from "@/components/LoadingScreen";
 
 export default function Home() {
   return (
@@ -28,6 +29,7 @@ export default function Home() {
       <div id="proyectos"><StackingProjects /></div>
       <Footer />
       <ContactModal />
+      <LoadingScreen />
     </main>
   );
 }
