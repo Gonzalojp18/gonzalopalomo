@@ -374,7 +374,7 @@ export default function Hero() {
 
       {/* ── Bottom Bar ──────────────────────────────────────────── */}
       <div className="hero-bottombar">
-        <span className="hero-page-num">P. 001</span>
+        <span className="hero-page-num">I.</span>
         <div className="hero-bottom-right">
           <span className="hero-role">/ Full Stack Developer</span>
           <span className="hero-scroll-cta">

@@ -30,9 +30,9 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 // La coma en "presión," y el punto en "historia." quedan pegados
 // a la palabra para que el underline los incluya (tipográficamente correcto)
 const WORDS = [
-  "Las", "personas", "no", "convierten",
-  "por", "presión,", "convierten", "cuando",
-  "entienden", "la", "historia.",
+  "El", "producto", "no", "es",
+  "la", "interfaces,", "es", "el",
+  "recorrido",
 ];
 
 export default function Manifesto() {
@@ -41,7 +41,7 @@ export default function Manifesto() {
   useGSAP(
     () => {
       const wordTexts = gsap.utils.toArray<HTMLElement>(".ms-word-text");
-      const wordBars  = gsap.utils.toArray<HTMLElement>(".ms-word-bar");
+      const wordBars = gsap.utils.toArray<HTMLElement>(".ms-word-bar");
 
       // ── Timeline scrubbeada — 1 timeline, N palabras ──────────────
       // Cada palabra ocupa un slot proporcional del scroll total.
@@ -98,7 +98,7 @@ export default function Manifesto() {
           display: flex;
           flex-direction: column;
           justify-content: center;
-          padding: 80px 64px;
+          padding: 80px 64px 80px 140px; /* Mas padding a la izquierda para el nav */
           /* NO overflow: hidden — ScrollTrigger pin necesita el contexto exterior */
         }
 
@@ -106,7 +106,7 @@ export default function Manifesto() {
         .ms-label {
           position: absolute;
           top: 28px;
-          left: 64px;
+          left: 140px; /* Corrección de overlap */
           font-family: var(--font-sans);
           font-size: 10px;
           font-weight: 500;
@@ -132,7 +132,7 @@ export default function Manifesto() {
         .ms-word-wrap {
           display: inline-block;
           vertical-align: bottom;         /* alinea todos los words en baseline */
-          margin-right: 0.28em;           /* espacio entre palabras */
+          margin-right: 0.35em;           /* espacio entre palabras */
           margin-bottom: 0.2em;           /* espacio entre líneas */
           position: relative;
         }
@@ -150,7 +150,8 @@ export default function Manifesto() {
           font-size: clamp(44px, 6.2vw, 90px);
           font-weight: 400;
           line-height: 1.12;
-          letter-spacing: -0.025em;
+          letter-spacing: 0.1em;
+          word-spacing: 0.2em;
           color: rgba(13, 11, 10, 0.11);
           white-space: nowrap;
           transition: none; /* GSAP maneja todo — no queremos CSS transition interferiendo */
@@ -176,7 +177,7 @@ export default function Manifesto() {
         .ms-page-num {
           position: absolute;
           bottom: 28px;
-          left: 64px;
+          left: 140px; /* Corrección de overlap */
           font-family: var(--font-sans);
           font-size: 10px;
           font-weight: 500;
@@ -198,13 +199,13 @@ export default function Manifesto() {
         /* ── Mobile ── */
         @media (max-width: 767px) {
           .ms-section {
-            padding: 72px 24px;
+            padding: 72px 24px 72px 80px;
           }
           .ms-label {
-            left: 24px;
+            left: 80px;
           }
           .ms-page-num {
-            left: 24px;
+            left: 80px;
           }
           .ms-word-wrap {
             margin-right: 0.22em;
@@ -217,7 +218,7 @@ export default function Manifesto() {
       <div className="ms-top-line" aria-hidden="true" />
 
       {/* Label */}
-      <span className="ms-label">/ Manifesto / P. 002</span>
+      <span className="ms-label">II. MANIFESTO</span>
 
       {/* ── Texto principal — cada palabra es un bloque animable ── */}
       <div className="ms-content">
@@ -230,7 +231,7 @@ export default function Manifesto() {
       </div>
 
       {/* Page number */}
-      <span className="ms-page-num">P. 002</span>
+      <span className="ms-page-num">II.</span>
     </section>
   );
 }

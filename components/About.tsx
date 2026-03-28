@@ -163,7 +163,7 @@ export default function About() {
           /* Más padding vertical — la sección necesita respiro para que
            * las cards esquina puedan sobresalir sin que la sección
            * se sienta aplastada por la siguiente */
-          padding: 80px 0;
+          padding: 80px 0 80px 140px; /* Padding izquierdo para clearing the SideNav */
           overflow: hidden;
         }
 
@@ -171,7 +171,7 @@ export default function About() {
         .ab-label {
           position: absolute;
           top: 28px;
-          left: 64px;
+          left: 140px; /* despejar SideNav */
           font-family: var(--font-sans);
           font-size: 10px;
           font-weight: 500;
@@ -444,7 +444,7 @@ export default function About() {
         .ab-page-num {
           position: absolute;
           bottom: 28px;
-          left: 64px;
+          left: 140px; /* despejar SideNav */
           font-family: var(--font-sans);
           font-size: 10px;
           font-weight: 500;
@@ -466,11 +466,11 @@ export default function About() {
         /* ── Mobile ─────────────────────────────────────────────── */
         @media (max-width: 767px) {
           .ab-section {
-            padding: 72px 24px 80px;
+            padding: 72px 24px 80px 80px;
           }
 
-          .ab-label { left: 24px; }
-          .ab-page-num { left: 24px; }
+          .ab-label { left: 80px; }
+          .ab-page-num { left: 80px; }
 
           /* En mobile: layout lineal, imágenes ocultas */
           .ab-wrapper {
@@ -506,7 +506,7 @@ export default function About() {
       `}</style>
 
       {/* Label */}
-      <span className="ab-label">/ About / P. 003</span>
+      <span className="ab-label">III. ABOUT</span>
 
       {/* ── Composición principal ─────────────────────────────────── */}
       <div className="ab-wrapper">
@@ -565,7 +565,7 @@ export default function About() {
 
       </div>
 
-      <span className="ab-page-num">P. 003</span>
+      <span className="ab-page-num">III.</span>
     </section>
   );
 }

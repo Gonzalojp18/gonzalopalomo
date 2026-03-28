@@ -248,12 +248,12 @@ export default function StackingProjects() {
       <section ref={sectionRef} className="pj-section" id="projects">
         <style>{`
           .pj-section { position: relative; min-height: 100vh; background-color: #f7f4f1; display: flex; flex-direction: column; }
-          .pj-header { display: flex; flex-direction: column; align-items: center; padding: 72px 64px 48px; position: relative; z-index: 10; flex-shrink: 0; }
+          .pj-header { display: flex; flex-direction: column; align-items: center; padding: 72px 64px 48px 140px; position: relative; z-index: 10; flex-shrink: 0; }
           .pj-eyebrow { display: inline-flex; align-items: center; gap: 10px; font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: #f71422; margin-bottom: 14px; }
           .pj-eyebrow-line { display: inline-block; width: 18px; height: 1px; background: #f71422; }
           .pj-heading { font-family: var(--font-sans); font-size: clamp(28px, 3vw, 42px); font-weight: 300; letter-spacing: -0.01em; color: #0d0b0a; text-align: center; }
           .pj-heading em { font-family: var(--font-serif); font-style: italic; font-weight: 400; color: #f71422; }
-          .pj-track { flex: 1; position: relative; overflow: hidden; margin: 0 48px 48px; }
+          .pj-track { flex: 1; position: relative; overflow: hidden; margin: 0 48px 48px 140px; }
           .pj-card { position: absolute; inset: 0; top: 24px; will-change: transform; }
           
           /* Z-index dinámico basado en index */
@@ -276,15 +276,15 @@ export default function StackingProjects() {
           .pj-cta:hover { background: #f71422; border-color: #f71422; box-shadow: 0 8px 24px rgba(247,20,34,0.25); }
           .pj-card-line { position: absolute; bottom: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, rgba(247,20,34,0.22) 0%, transparent 60%); }
           .pj-counter { position: absolute; top: 28px; right: 56px; font-family: var(--font-sans); font-size: 9px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(247,244,241,0.2); z-index: 2; }
-          .pj-page-num { position: absolute; bottom: 22px; left: 64px; font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(13,11,10,0.22); z-index: 15; }
+          .pj-page-num { position: absolute; bottom: 22px; left: 140px; font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(13,11,10,0.22); z-index: 15; }
 
           @media (max-width: 767px) {
-            .pj-header { padding: 56px 24px 36px; }
-            .pj-track { margin: 0 16px 32px; }
+            .pj-header { padding: 56px 24px 36px 80px; }
+            .pj-track { margin: 0 16px 32px 80px; }
             .pj-card-body { padding: 28px 28px 32px; border-radius: 0 16px 16px 16px; }
             .pj-card-num { right: 20px; top: 16px; font-size: clamp(70px, 20vw, 110px); }
             .pj-card-bottom { flex-direction: column; align-items: flex-start; gap: 14px; }
-            .pj-page-num { left: 24px; }
+            .pj-page-num { left: 80px; }
           }
         `}</style>
 
@@ -335,7 +335,7 @@ export default function StackingProjects() {
             </div>
           ))}
         </div>
-        <span className="pj-page-num">P. 004</span>
+        <span className="pj-page-num">V.</span>
       </section>
 
       <AnimatePresence>
