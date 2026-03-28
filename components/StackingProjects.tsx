@@ -226,6 +226,7 @@ export default function StackingProjects() {
           start: "top top",
           end: `+=${(N - 1) * SCROLL_PER_CARD}`,
           scrub: 1.8,
+          invalidateOnRefresh: true,
         },
       });
 
@@ -238,7 +239,8 @@ export default function StackingProjects() {
         }
       });
 
-      return () => ScrollTrigger.getAll().forEach((t) => t.kill());
+      // Recalcula posiciones de todos los triggers después de crear los de proyectos
+      ScrollTrigger.refresh();
     },
     { scope: sectionRef, dependencies: [projects, loading] }
   );
