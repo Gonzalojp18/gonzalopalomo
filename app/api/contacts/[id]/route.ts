@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 import connectDB from '@/lib/db';
 import Contact from '@/lib/models/Contact';
+import { requireAdmin } from '@/lib/auth';
 
 type RouteParams = {
   params: Promise<{ id: string }>;
 };
 
 export async function PATCH(req: NextRequest, { params }: RouteParams) {
+  const auth = requireAdmin(req);
+  if (auth) return auth;
+
   try {
     const { id } = await params;
     await connectDB();
@@ -19,7 +23,10 @@ export async function PATCH(req: NextRequest, { params }: RouteParams) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: RouteParams) {
+export async function DELETE(req: NextRequest, { params }: RouteParams) {
+  const auth = requireAdmin(req);
+  if (auth) return auth;
+
   try {
     const { id } = await params;
     await connectDB();

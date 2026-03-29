@@ -1,6 +1,7 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import connectDB from "@/lib/db";
 import Project from "@/lib/models/Project";
+import { requireAdmin } from "@/lib/auth";
 
 // GET /api/projects → Obtener todos los proyectos
 export async function GET() {
@@ -19,7 +20,10 @@ export async function GET() {
 }
 
 // POST /api/projects → Crear nuevo proyecto
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  const auth = requireAdmin(req);
+  if (auth) return auth;
+
   try {
     await connectDB();
     const body = await req.json();
