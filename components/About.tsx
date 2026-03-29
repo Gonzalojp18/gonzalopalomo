@@ -86,6 +86,7 @@ interface CloudinaryPhoto {
 export default function About() {
   const sectionRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const hintRef = useRef<HTMLDivElement>(null);
   const [photos, setPhotos] = useState<CloudinaryPhoto[]>([]);
 
   // Cargar fotos desde Cloudinary (portfolio/photography)
@@ -94,6 +95,21 @@ export default function About() {
       .then((r) => r.json())
       .then((data) => setPhotos(Array.isArray(data) ? data : []))
       .catch(() => {});
+  }, []);
+
+  // Mostrar hint solo cuando la sección está en el viewport (mobile)
+  useEffect(() => {
+    const section = sectionRef.current;
+    const hint = hintRef.current;
+    if (!section || !hint) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        hint.classList.toggle("is-visible", entry.isIntersecting);
+      },
+      { threshold: 0.5 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
   }, []);
 
   useGSAP(
@@ -752,8 +768,8 @@ export default function About() {
 
           /* ── Hint de scroll horizontal ── */
           .ab-swipe-hint {
-            position: absolute;
-            bottom: 28px;
+            position: fixed;
+            bottom: 36px;
             left: 0;
             right: 0;
             display: flex;
@@ -761,17 +777,21 @@ export default function About() {
             align-items: center;
             gap: 8px;
             pointer-events: none;
-            animation: ab-hint-fade 3.5s ease-in-out 1.2s forwards;
+            z-index: 9999;
             opacity: 0;
+            transition: opacity 0.4s ease;
+          }
+          .ab-swipe-hint.is-visible {
+            opacity: 1;
           }
 
           .ab-swipe-label {
             font-family: var(--font-sans);
-            font-size: 9px;
+            font-size: 10px;
             font-weight: 600;
-            letter-spacing: 0.28em;
+            letter-spacing: 0.26em;
             text-transform: uppercase;
-            color: rgba(247,244,241,0.35);
+            color: #f71422;
           }
 
           .ab-swipe-arrows {
@@ -782,25 +802,28 @@ export default function About() {
 
           .ab-swipe-arrow {
             color: #f71422;
-            font-size: 16px;
-            animation: ab-arrow-pulse 1.1s ease-in-out infinite;
+            font-size: 20px;
+            animation: ab-arrow-pulse 1s ease-in-out infinite;
           }
-          .ab-swipe-arrow:nth-child(2) { animation-delay: 0.18s; opacity: 0.65; }
-          .ab-swipe-arrow:nth-child(3) { animation-delay: 0.36s; opacity: 0.35; }
+          .ab-swipe-arrow:nth-child(2) { animation-delay: 0.15s; }
+          .ab-swipe-arrow:nth-child(3) { animation-delay: 0.30s; }
 
           @keyframes ab-arrow-pulse {
             0%, 100% { transform: translateX(0); }
-            50%       { transform: translateX(5px); }
-          }
-
-          @keyframes ab-hint-fade {
-            0%   { opacity: 0; }
-            15%  { opacity: 1; }
-            75%  { opacity: 1; }
-            100% { opacity: 0; }
+            50%       { transform: translateX(6px); }
           }
         }
       `}</style>
+
+      {/* Hint mobile — fuera del track para evitar el containing block de will-change */}
+      <div ref={hintRef} className="ab-swipe-hint" aria-hidden="true">
+        <span className="ab-swipe-label">Deslizá para ver más</span>
+        <div className="ab-swipe-arrows">
+          <span className="ab-swipe-arrow">›</span>
+          <span className="ab-swipe-arrow">›</span>
+          <span className="ab-swipe-arrow">›</span>
+        </div>
+      </div>
 
       {/* ── Track horizontal ──────────────────────────────────── */}
       <div ref={trackRef} className="ab-track">
@@ -810,16 +833,6 @@ export default function About() {
         ════════════════════════════════════════════════════════ */}
         <div className="ab-panel ab-p1">
           <span className="ab-panel-num">01 / 05</span>
-
-          {/* Hint solo visible en mobile — desaparece automáticamente */}
-          <div className="ab-swipe-hint" aria-hidden="true">
-            <span className="ab-swipe-label">Deslizá para ver más</span>
-            <div className="ab-swipe-arrows">
-              <span className="ab-swipe-arrow">›</span>
-              <span className="ab-swipe-arrow">›</span>
-              <span className="ab-swipe-arrow">›</span>
-            </div>
-          </div>
 
           <div className="ab-p1-text">
             <div className="ab-eyebrow ab-p1-reveal">Sobre mí</div>

@@ -330,6 +330,14 @@ export default function Hero() {
             z-index: 3;
           }
 
+          .hero-role-line{
+          font-size: clamp(50px, 10vw, 120px)
+          }
+
+          .hero-role-line--sub{
+          font-size: clamp(35px, 6vw, 90px)
+          }
+
           .hero-name-author {
             position: relative;
             z-index: 3;
