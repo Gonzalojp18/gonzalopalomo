@@ -4,9 +4,10 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 
 export default function AdminLogin() {
-  const [password, setPassword] = useState("");
-  const [error, setError]       = useState("");
-  const [loading, setLoading]   = useState(false);
+  const [password, setPassword]   = useState("");
+  const [showPass, setShowPass]   = useState(false);
+  const [error, setError]         = useState("");
+  const [loading, setLoading]     = useState(false);
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -81,28 +82,49 @@ export default function AdminLogin() {
           }}>
             Contraseña
           </label>
-          <input
-            type="password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoFocus
-            required
-            style={{
-              width: "100%",
-              background: "rgba(247,244,241,0.03)",
-              border: "1px solid rgba(247,244,241,0.09)",
-              borderRadius: 10,
-              padding: "14px 16px",
-              color: "#f7f4f1",
-              fontFamily: "var(--font-sans)",
-              fontSize: 14,
-              outline: "none",
-              marginBottom: error ? 12 : 24,
-              transition: "border-color 0.2s",
-            }}
-            onFocus={(e) => { e.target.style.borderColor = "rgba(247,20,34,0.6)"; }}
-            onBlur={(e)  => { e.target.style.borderColor = "rgba(247,244,241,0.09)"; }}
-          />
+          <div style={{ position: "relative", marginBottom: error ? 12 : 24 }}>
+            <input
+              type={showPass ? "text" : "password"}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoFocus
+              required
+              style={{
+                width: "100%",
+                background: "rgba(247,244,241,0.03)",
+                border: "1px solid rgba(247,244,241,0.09)",
+                borderRadius: 10,
+                padding: "14px 48px 14px 16px",
+                color: "#f7f4f1",
+                fontFamily: "var(--font-sans)",
+                fontSize: 14,
+                outline: "none",
+                transition: "border-color 0.2s",
+              }}
+              onFocus={(e) => { e.target.style.borderColor = "rgba(247,20,34,0.6)"; }}
+              onBlur={(e)  => { e.target.style.borderColor = "rgba(247,244,241,0.09)"; }}
+            />
+            <button
+              type="button"
+              onClick={() => setShowPass(!showPass)}
+              style={{
+                position: "absolute",
+                right: 14,
+                top: "50%",
+                transform: "translateY(-50%)",
+                background: "none",
+                border: "none",
+                cursor: "pointer",
+                color: "rgba(247,244,241,0.4)",
+                fontSize: 16,
+                padding: 0,
+                lineHeight: 1,
+              }}
+              aria-label={showPass ? "Ocultar contraseña" : "Mostrar contraseña"}
+            >
+              {showPass ? "🙈" : "👁"}
+            </button>
+          </div>
 
           {error && (
             <p style={{ color: "#f71422", fontSize: 12, marginBottom: 20 }}>
