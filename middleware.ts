@@ -18,35 +18,11 @@ const SARCASTIC_PAGE = `<!DOCTYPE html>
       justify-content: center;
       padding: 24px;
     }
-    .wrap {
-      text-align: center;
-      max-width: 480px;
-    }
-    .code {
-      font-size: 96px;
-      font-weight: 900;
-      color: #f71422;
-      line-height: 1;
-      letter-spacing: -0.04em;
-    }
-    h1 {
-      font-size: 22px;
-      font-weight: 700;
-      margin: 16px 0 12px;
-      letter-spacing: -0.01em;
-    }
-    p {
-      font-size: 14px;
-      color: rgba(247,244,241,0.45);
-      line-height: 1.7;
-    }
-    .hint {
-      margin-top: 32px;
-      font-size: 11px;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: rgba(247,244,241,0.18);
-    }
+    .wrap { text-align: center; max-width: 480px; }
+    .code { font-size: 96px; font-weight: 900; color: #f71422; line-height: 1; letter-spacing: -0.04em; }
+    h1 { font-size: 22px; font-weight: 700; margin: 16px 0 12px; letter-spacing: -0.01em; }
+    p { font-size: 14px; color: rgba(247,244,241,0.45); line-height: 1.7; }
+    .hint { margin-top: 32px; font-size: 11px; letter-spacing: 0.18em; text-transform: uppercase; color: rgba(247,244,241,0.18); }
   </style>
 </head>
 <body>
@@ -71,50 +47,31 @@ export function middleware(req: NextRequest) {
     return NextResponse.next();
   }
 
-  const validUser = process.env.ADMIN_USER;
-  const validPass = process.env.ADMIN_PASSWORD;
+  // La página de login es la única ruta de /admin accesible sin sesión
+  if (pathname === "/admin/login") {
+    return NextResponse.next();
+  }
 
-  // Si las env vars no están configuradas, bloqueo total — nunca acceso abierto
-  if (!validUser || !validPass) {
+  const secret = process.env.ADMIN_SESSION_SECRET;
+
+  // Si la env var no está configurada, bloqueo total
+  if (!secret) {
     return new NextResponse(SARCASTIC_PAGE, {
       status: 403,
       headers: { "Content-Type": "text/html; charset=utf-8" },
     });
   }
 
-  const authHeader = req.headers.get("authorization");
+  const sessionCookie = req.cookies.get("admin_session")?.value;
 
-  if (authHeader) {
-    const [scheme, encoded] = authHeader.split(" ");
-    if (scheme === "Basic" && encoded) {
-      const decoded = Buffer.from(encoded, "base64").toString("utf-8");
-      const [user, ...passParts] = decoded.split(":");
-      const pass = passParts.join(":");
-
-      if (user === validUser && pass === validPass) {
-        return NextResponse.next();
-      }
-    }
+  if (sessionCookie === secret) {
+    return NextResponse.next(); // Sesión válida
   }
 
-  // No auth or wrong credentials — ask again (first visit) or show sarcastic page
-  const isRetry = authHeader !== null;
-
-  if (isRetry) {
-    // Wrong credentials: show sarcastic page
-    return new NextResponse(SARCASTIC_PAGE, {
-      status: 403,
-      headers: { "Content-Type": "text/html; charset=utf-8" },
-    });
-  }
-
-  // First visit: prompt for credentials
+  // Sin cookie o cookie inválida — página sarcástica, sin popup
   return new NextResponse(SARCASTIC_PAGE, {
-    status: 401,
-    headers: {
-      "WWW-Authenticate": 'Basic realm="Admin - solo para Gonzalo"',
-      "Content-Type": "text/html; charset=utf-8",
-    },
+    status: 403,
+    headers: { "Content-Type": "text/html; charset=utf-8" },
   });
 }
 

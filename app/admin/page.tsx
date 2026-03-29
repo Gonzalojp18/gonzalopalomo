@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { useRouter } from "next/navigation";
 
 // ── Photography Upload (Cloudinary) ──────────────────────────────────
 interface UploadedPhoto {
@@ -220,9 +221,15 @@ function ContactsPanel() {
 }
 
 export default function AdminPage() {
+  const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingId, setEditingId] = useState<string | null>(null);
+
+  const handleLogout = async () => {
+    await fetch("/api/admin-auth", { method: "DELETE" });
+    router.push("/admin/login");
+  };
   
   // Form State
   const [formData, setFormData] = useState<Project>({
@@ -393,7 +400,12 @@ export default function AdminPage() {
 
       <div className="admin-header">
         <h1 className="admin-title">Panel de Control — Proyectos</h1>
-        <button className="btn-secondary" onClick={handleSeed}>Cargar Proyectos Iniciales</button>
+        <div style={{ display: "flex", gap: 12 }}>
+          <button className="btn-secondary" onClick={handleSeed}>Cargar Proyectos Iniciales</button>
+          <button className="btn-secondary" onClick={handleLogout} style={{ borderColor: "rgba(247,20,34,0.4)", color: "#f71422" }}>
+            Cerrar sesión
+          </button>
+        </div>
       </div>
 
       <div className="admin-layout">

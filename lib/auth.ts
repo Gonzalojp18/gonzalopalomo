@@ -1,33 +1,25 @@
 import { NextRequest, NextResponse } from "next/server";
 
 /**
- * Valida Basic Auth contra las mismas credenciales del middleware.
- * Retorna null si es válido, o un NextResponse 401/403 si no lo es.
+ * Verifica la cookie de sesión admin en API Routes.
+ * Retorna null si la sesión es válida, o un NextResponse de error si no lo es.
+ *
+ * Uso:
+ *   const auth = requireAdmin(req);
+ *   if (auth) return auth;
  */
-export function requireAdmin(req: NextRequest | Request): NextResponse | null {
-  const validUser = process.env.ADMIN_USER;
-  const validPass = process.env.ADMIN_PASSWORD;
+export function requireAdmin(req: NextRequest): NextResponse | null {
+  const secret = process.env.ADMIN_SESSION_SECRET;
 
-  // Si las env vars no están configuradas, bloqueo total
-  if (!validUser || !validPass) {
+  // Si la env var no está configurada, bloqueo total
+  if (!secret) {
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const authHeader =
-    req instanceof NextRequest
-      ? req.headers.get("authorization")
-      : (req as Request).headers.get("authorization");
+  const sessionCookie = req.cookies.get("admin_session")?.value;
 
-  if (authHeader) {
-    const [scheme, encoded] = authHeader.split(" ");
-    if (scheme === "Basic" && encoded) {
-      const decoded = Buffer.from(encoded, "base64").toString("utf-8");
-      const [user, ...passParts] = decoded.split(":");
-      const pass = passParts.join(":");
-      if (user === validUser && pass === validPass) {
-        return null; // OK
-      }
-    }
+  if (sessionCookie === secret) {
+    return null; // Sesión válida — el handler puede continuar
   }
 
   return NextResponse.json({ error: "Unauthorized" }, { status: 401 });

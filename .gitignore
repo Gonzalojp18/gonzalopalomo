@@ -37,3 +37,6 @@ next-env.d.ts
 
 myself.md
 technical.md
+/docs
+
+auth.md
