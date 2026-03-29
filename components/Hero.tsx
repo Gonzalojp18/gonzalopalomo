@@ -317,10 +317,33 @@ export default function Hero() {
             margin: 0 -24px;
           }
 
+          /* En mobile: el texto queda arriba, la foto abajo como fondo tenue */
+          .hero-main {
+            justify-content: flex-start;
+            padding-top: 24px;
+            padding-bottom: 48px;
+          }
+
+          .hero-roles {
+            margin: 0;
+            position: relative;
+            z-index: 3;
+          }
+
+          .hero-name-author {
+            position: relative;
+            z-index: 3;
+            margin-top: 20px;
+            margin-bottom: 0;
+          }
+
+          /* Foto: abajo derecha, decorativa, muy baja opacidad */
           .hero-photo-wrap {
             right: -12px;
-            height: 52%;
-            opacity: 0.22;
+            height: 55%;
+            bottom: 0;
+            opacity: 0.18;
+            z-index: 1;
           }
 
           .hero-photo-wrap::before {

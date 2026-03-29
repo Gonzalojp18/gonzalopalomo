@@ -749,6 +749,56 @@ export default function About() {
           /* Separador y dots */
           .ab-panel-sep { display: none; }
           .ab-dots { bottom: 16px; }
+
+          /* ── Hint de scroll horizontal ── */
+          .ab-swipe-hint {
+            position: absolute;
+            bottom: 28px;
+            left: 0;
+            right: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            pointer-events: none;
+            animation: ab-hint-fade 3.5s ease-in-out 1.2s forwards;
+            opacity: 0;
+          }
+
+          .ab-swipe-label {
+            font-family: var(--font-sans);
+            font-size: 9px;
+            font-weight: 600;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            color: rgba(247,244,241,0.35);
+          }
+
+          .ab-swipe-arrows {
+            display: flex;
+            gap: 4px;
+            align-items: center;
+          }
+
+          .ab-swipe-arrow {
+            color: #f71422;
+            font-size: 16px;
+            animation: ab-arrow-pulse 1.1s ease-in-out infinite;
+          }
+          .ab-swipe-arrow:nth-child(2) { animation-delay: 0.18s; opacity: 0.65; }
+          .ab-swipe-arrow:nth-child(3) { animation-delay: 0.36s; opacity: 0.35; }
+
+          @keyframes ab-arrow-pulse {
+            0%, 100% { transform: translateX(0); }
+            50%       { transform: translateX(5px); }
+          }
+
+          @keyframes ab-hint-fade {
+            0%   { opacity: 0; }
+            15%  { opacity: 1; }
+            75%  { opacity: 1; }
+            100% { opacity: 0; }
+          }
         }
       `}</style>
 
@@ -760,6 +810,16 @@ export default function About() {
         ════════════════════════════════════════════════════════ */}
         <div className="ab-panel ab-p1">
           <span className="ab-panel-num">01 / 05</span>
+
+          {/* Hint solo visible en mobile — desaparece automáticamente */}
+          <div className="ab-swipe-hint" aria-hidden="true">
+            <span className="ab-swipe-label">Deslizá para ver más</span>
+            <div className="ab-swipe-arrows">
+              <span className="ab-swipe-arrow">›</span>
+              <span className="ab-swipe-arrow">›</span>
+              <span className="ab-swipe-arrow">›</span>
+            </div>
+          </div>
 
           <div className="ab-p1-text">
             <div className="ab-eyebrow ab-p1-reveal">Sobre mí</div>
