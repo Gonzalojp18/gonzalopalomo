@@ -81,11 +81,13 @@ type Project = {
   _id?: string;
   name: string;
   details?: string;
+  story?: string;
   client?: string;
   year: string;
   tags: string[];
   description: string;
   coverImage?: string;
+  galleryImages?: string[];
   liveUrl?: string;
   order: number;
   special: boolean;
@@ -222,6 +224,257 @@ function ContactsPanel() {
   );
 }
 
+// ── Special Showcase Editor ───────────────────────────────────────────
+function SpecialEditPanel() {
+  const [projects, setProjects]   = useState<Project[]>([]);
+  const [selected, setSelected]   = useState<Project | null>(null);
+  const [saving,   setSaving]     = useState(false);
+  const [saved,    setSaved]      = useState(false);
+  const [imgInput, setImgInput]   = useState("");
+
+  useEffect(() => {
+    fetch("/api/projects")
+      .then(r => r.json())
+      .then((data: Project[]) => {
+        const specials = data.filter(p => p.special);
+        setProjects(specials);
+        if (specials.length > 0) setSelected({ ...specials[0] });
+      })
+      .catch(() => {});
+  }, []);
+
+  const selectProject = (id: string) => {
+    const found = projects.find(p => p._id === id);
+    if (found) setSelected({ ...found });
+  };
+
+  const save = async () => {
+    if (!selected?._id) return;
+    setSaving(true);
+    await fetch(`/api/projects/${selected._id}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(selected),
+    });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+    setProjects(prev => prev.map(p => p._id === selected._id ? { ...selected } : p));
+  };
+
+  const addGalleryImage = () => {
+    if (!imgInput.trim() || !selected) return;
+    setSelected({ ...selected, galleryImages: [...(selected.galleryImages ?? []), imgInput.trim()] });
+    setImgInput("");
+  };
+
+  const removeGalleryImage = (url: string) => {
+    if (!selected) return;
+    setSelected({ ...selected, galleryImages: (selected.galleryImages ?? []).filter(u => u !== url) });
+  };
+
+  if (projects.length === 0) return (
+    <div style={{ marginTop: 60, padding: "32px", border: "1px dashed rgba(247,244,241,0.1)", borderRadius: 12, textAlign: "center", fontSize: 12, opacity: 0.4 }}>
+      No hay proyectos marcados como Especial aún.
+    </div>
+  );
+
+  return (
+    <div style={{ marginTop: 64 }}>
+      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: 26, fontStyle: "italic", marginBottom: 6 }}>
+        Casos de Estudio — Editor
+      </h2>
+      <p style={{ fontSize: 12, color: "rgba(247,244,241,0.4)", marginBottom: 28 }}>
+        Edita la narrativa y galería de cada proyecto especial. Esto controla la vista de detalle dentro de{" "}
+        <span style={{ color: "#f71422" }}>"Eso no es todo!"</span>
+      </p>
+
+      {/* Project selector */}
+      <div style={{ display: "flex", gap: 8, marginBottom: 28 }}>
+        {projects.map(p => (
+          <button
+            key={p._id}
+            onClick={() => selectProject(p._id!)}
+            style={{
+              padding: "8px 18px",
+              borderRadius: 50,
+              fontSize: 11,
+              fontWeight: 600,
+              letterSpacing: "0.1em",
+              textTransform: "uppercase",
+              cursor: "pointer",
+              border: `1px solid ${selected?._id === p._id ? "#f71422" : "rgba(247,244,241,0.15)"}`,
+              background: selected?._id === p._id ? "rgba(247,20,34,0.12)" : "transparent",
+              color: selected?._id === p._id ? "#f71422" : "rgba(247,244,241,0.5)",
+              transition: "all 0.2s",
+            }}
+          >
+            {p.name}
+          </button>
+        ))}
+      </div>
+
+      {selected && (
+        <div style={{ display: "grid", gridTemplateColumns: "1fr 380px", gap: 32 }}>
+          {/* Left: narrative */}
+          <div style={{ background: "#1a1614", borderRadius: 16, padding: 28, border: "1px solid rgba(247,244,241,0.05)", display: "flex", flexDirection: "column", gap: 20 }}>
+            <div>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 8 }}>
+                Título narrativo <span style={{ color: "#f71422" }}>*</span>
+              </label>
+              <input
+                type="text"
+                value={selected.details ?? ""}
+                onChange={e => setSelected({ ...selected, details: e.target.value })}
+                placeholder="Ej: Cómo transformé la operación gastronómica..."
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "11px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 14 }}
+              />
+              <p style={{ fontSize: 10, color: "rgba(247,244,241,0.25)", marginTop: 5 }}>
+                Aparece como título grande en el hero de la vista de detalle.
+              </p>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 8 }}>
+                Descripción corta (tagline)
+              </label>
+              <input
+                type="text"
+                value={selected.description}
+                onChange={e => setSelected({ ...selected, description: e.target.value })}
+                placeholder="Una línea que resuma el proyecto"
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "11px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 14 }}
+              />
+              <p style={{ fontSize: 10, color: "rgba(247,244,241,0.25)", marginTop: 5 }}>
+                Aparece debajo del título en el hero y en la card de selección.
+              </p>
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 8 }}>
+                Historia completa <span style={{ color: "rgba(247,244,241,0.2)" }}>(separar párrafos con línea en blanco)</span>
+              </label>
+              <textarea
+                rows={10}
+                value={selected.story ?? ""}
+                onChange={e => setSelected({ ...selected, story: e.target.value })}
+                placeholder={"Párrafo 1...\n\nPárrafo 2...\n\nPárrafo 3..."}
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "12px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 13, lineHeight: 1.7, resize: "vertical" }}
+              />
+            </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 8 }}>
+                URL Proyecto Live
+              </label>
+              <input
+                type="text"
+                value={selected.liveUrl ?? ""}
+                onChange={e => setSelected({ ...selected, liveUrl: e.target.value })}
+                placeholder="https://..."
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "11px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 14 }}
+              />
+            </div>
+          </div>
+
+          {/* Right: gallery */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+            <div style={{ background: "#1a1614", borderRadius: 16, padding: 24, border: "1px solid rgba(247,244,241,0.05)" }}>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 16 }}>
+                Imagen portada (hero bg)
+              </label>
+              {selected.coverImage && (
+                <div style={{ borderRadius: 8, overflow: "hidden", marginBottom: 12, aspectRatio: "16/9", background: "#0d0b0a" }}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={selected.coverImage} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                </div>
+              )}
+              <input
+                type="text"
+                value={selected.coverImage ?? ""}
+                onChange={e => setSelected({ ...selected, coverImage: e.target.value })}
+                placeholder="URL imagen portada"
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "10px 12px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 12 }}
+              />
+            </div>
+
+            <div style={{ background: "#1a1614", borderRadius: 16, padding: 24, border: "1px solid rgba(247,244,241,0.05)", flex: 1 }}>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 16 }}>
+                Galería de interfaces
+                <span style={{ marginLeft: 8, color: "rgba(247,244,241,0.2)", fontWeight: 400 }}>
+                  ({(selected.galleryImages ?? []).length} imgs)
+                </span>
+              </label>
+              <p style={{ fontSize: 10, color: "rgba(247,244,241,0.25)", marginBottom: 14 }}>
+                Se muestran como fondo animado en el hero y en la galería dentro de la historia.
+              </p>
+
+              {/* Thumbnails */}
+              <div style={{ display: "flex", flexDirection: "column", gap: 8, marginBottom: 16 }}>
+                {(selected.galleryImages ?? []).map((url, i) => (
+                  <div key={url} style={{ display: "flex", alignItems: "center", gap: 10, background: "#0d0b0a", borderRadius: 8, padding: "8px 10px" }}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={url} alt="" style={{ width: 44, height: 32, objectFit: "cover", borderRadius: 4, flexShrink: 0 }} />
+                    <span style={{ fontSize: 10, color: "rgba(247,244,241,0.3)", flex: 1, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                      {i + 1}. {url}
+                    </span>
+                    <button
+                      onClick={() => removeGalleryImage(url)}
+                      style={{ background: "none", border: "none", color: "#f71422", cursor: "pointer", fontSize: 13, flexShrink: 0 }}
+                    >
+                      ✕
+                    </button>
+                  </div>
+                ))}
+              </div>
+
+              {/* Add image */}
+              <div style={{ display: "flex", gap: 8 }}>
+                <input
+                  type="text"
+                  value={imgInput}
+                  onChange={e => setImgInput(e.target.value)}
+                  onKeyDown={e => e.key === "Enter" && (e.preventDefault(), addGalleryImage())}
+                  placeholder="URL imagen..."
+                  style={{ flex: 1, background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "9px 12px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 12 }}
+                />
+                <button
+                  onClick={addGalleryImage}
+                  style={{ padding: "9px 16px", borderRadius: 8, background: "rgba(247,20,34,0.15)", border: "1px solid rgba(247,20,34,0.3)", color: "#f71422", cursor: "pointer", fontSize: 13 }}
+                >
+                  +
+                </button>
+              </div>
+            </div>
+
+            <button
+              onClick={save}
+              disabled={saving}
+              style={{
+                padding: "14px 24px",
+                borderRadius: 50,
+                background: saved ? "#22c55e" : "#f71422",
+                border: "none",
+                color: "#f7f4f1",
+                fontFamily: "inherit",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.12em",
+                textTransform: "uppercase",
+                cursor: saving ? "not-allowed" : "pointer",
+                opacity: saving ? 0.7 : 1,
+                transition: "background 0.3s",
+              }}
+            >
+              {saving ? "Guardando..." : saved ? "✓ Guardado" : "Guardar cambios"}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -237,11 +490,13 @@ export default function AdminPage() {
   const [formData, setFormData] = useState<Project>({
     name: "",
     details: "",
+    story: "",
     client: "",
     year: new Date().getFullYear().toString(),
     tags: [],
     description: "",
     coverImage: "",
+    galleryImages: [],
     liveUrl: "",
     order: 0,
     special: false,
@@ -314,11 +569,13 @@ export default function AdminPage() {
     setFormData({
       name: "",
       details: "",
+      story: "",
       client: "",
       year: new Date().getFullYear().toString(),
       tags: [],
       description: "",
       coverImage: "",
+      galleryImages: [],
       liveUrl: "",
       order: 0,
       special: false,
@@ -603,6 +860,14 @@ export default function AdminPage() {
       </div>
 
       <PhotoUploadPanel />
+
+      {/* Separador */}
+      <div style={{ height: 1, background: "rgba(247,20,34,0.15)", margin: "60px 0 0" }} />
+
+      <SpecialEditPanel />
+
+      <div style={{ height: 1, background: "rgba(247,244,241,0.06)", margin: "60px 0 0" }} />
+
       <ContactsPanel />
     </div>
   );

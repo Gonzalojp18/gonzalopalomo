@@ -3,11 +3,13 @@ import mongoose, { Schema, Document } from 'mongoose';
 export interface IProject extends Document {
   name: string;
   details?: string;
+  story?: string;
   client?: string;
   year: string;
   tags: string[];
   description: string;
   coverImage?: string;
+  galleryImages?: string[];
   liveUrl?: string;
   order: number;
   featured: boolean;
@@ -20,11 +22,13 @@ const ProjectSchema: Schema = new Schema(
   {
     name: { type: String, required: true },
     details: { type: String, required: false },
+    story: { type: String, required: false },
     client: { type: String, required: false },
     year: { type: String, required: true },
     tags: { type: [String], required: true },
     description: { type: String, required: true },
     coverImage: { type: String, required: false },
+    galleryImages: { type: [String], default: [] },
     liveUrl: { type: String, required: false },
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
