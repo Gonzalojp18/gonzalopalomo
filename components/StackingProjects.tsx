@@ -198,7 +198,8 @@ export default function StackingProjects() {
           throw new Error(errData.error || "API Error");
         }
         const data = await res.json();
-        setProjects(Array.isArray(data) && data.length > 0 ? data : FALLBACK_PROJECTS);
+        const normal = Array.isArray(data) ? data.filter((p: Project & { special?: boolean }) => !p.special) : [];
+        setProjects(normal.length > 0 ? normal : FALLBACK_PROJECTS);
       } catch (err) {
         console.error("Fetch error:", err);
         setProjects(FALLBACK_PROJECTS);
@@ -239,19 +240,22 @@ export default function StackingProjects() {
         }
       });
 
-      // Doble rAF: espera 2 ciclos de paint para que el pin spacer esté
-      // completamente en el DOM y el browser haya relayouteado antes de
-      // recalcular todos los ScrollTriggers. Luego notifica a otros
-      // componentes (About) que deben refrescar sus propios triggers.
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => {
-          ScrollTrigger.refresh();
-          window.dispatchEvent(new Event("projects:pinned"));
-        });
-      });
     },
     { scope: sectionRef, dependencies: [projects, loading] }
   );
+
+  // Una vez que los datos cargaron (y useGSAP ya insertó el spacer del pin),
+  // notificamos a About para que registre sus propios ScrollTriggers con las
+  // posiciones correctas del DOM. Se dispara siempre, tenga o no proyectos.
+  useEffect(() => {
+    if (loading) return;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        window.dispatchEvent(new Event("projects:pinned"));
+      });
+    });
+  }, [loading]);
 
   return (
     <>

@@ -20,7 +20,7 @@
  */
 
 import { useRef, useEffect, useState } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { gsap, useGSAP } from "@/lib/gsap";
 
 // ── Datos ──────────────────────────────────────────────────────────
 
@@ -88,6 +88,11 @@ export default function About() {
   const trackRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const [photos, setPhotos] = useState<CloudinaryPhoto[]>([]);
+  // GSAP no se registra en mount: espera a que StackingProjects confirme
+  // que su pin spacer ya está en el DOM (evento "projects:pinned").
+  // Esto elimina la race condition donde About calculaba posiciones con
+  // un DOM incompleto (sin el spacer de Projects).
+  const [gsapReady, setGsapReady] = useState(false);
 
   // Cargar fotos desde Cloudinary (portfolio/photography)
   useEffect(() => {
@@ -97,14 +102,24 @@ export default function About() {
       .catch(() => {});
   }, []);
 
-  // Cuando StackingProjects termina de pinear y agrega su spacer,
-  // los offsets de About quedan desplazados. Refrescamos sus triggers.
+  // Esperar señal de StackingProjects antes de inicializar GSAP.
+  // Fallback: si el evento nunca llega (ej. error de red), iniciamos
+  // igual después de 3 segundos.
   useEffect(() => {
-    const onProjectsPinned = () => {
-      requestAnimationFrame(() => ScrollTrigger.refresh());
+    let fallback: ReturnType<typeof setTimeout>;
+    const onReady = () => {
+      clearTimeout(fallback);
+      setGsapReady(true);
     };
-    window.addEventListener("projects:pinned", onProjectsPinned);
-    return () => window.removeEventListener("projects:pinned", onProjectsPinned);
+    window.addEventListener("projects:pinned", onReady, { once: true });
+    fallback = setTimeout(() => {
+      window.removeEventListener("projects:pinned", onReady);
+      setGsapReady(true);
+    }, 3000);
+    return () => {
+      window.removeEventListener("projects:pinned", onReady);
+      clearTimeout(fallback);
+    };
   }, []);
 
   // Mostrar hint solo cuando la sección está en el viewport (mobile)
@@ -124,6 +139,8 @@ export default function About() {
 
   useGSAP(
     () => {
+      // No inicializar hasta que StackingProjects haya insertado su spacer.
+      if (!gsapReady) return;
       const track = trackRef.current;
       const section = sectionRef.current;
       if (!track || !section) return;
@@ -194,7 +211,7 @@ export default function About() {
         });
       });
     },
-    { scope: sectionRef }
+    { scope: sectionRef, dependencies: [gsapReady] }
   );
 
   // Combinar fotos fijas + las subidas por el usuario

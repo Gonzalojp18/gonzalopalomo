@@ -24,13 +24,13 @@ export default function SpecialShowcase() {
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
   const [projects, setProjects]   = useState<Project[]>([]);
 
-  // Fetch: featured primero, si no los primeros 2
+  // Fetch: solo proyectos marcados como "special"
   useEffect(() => {
     fetch("/api/projects")
       .then(r => r.json())
-      .then((data: Project[]) => {
-        const feat = data.filter(p => p.featured);
-        setProjects(feat.length >= 2 ? feat.slice(0, 2) : data.slice(0, 2));
+      .then((data: (Project & { special?: boolean })[]) => {
+        const special = data.filter(p => p.special);
+        setProjects(special.slice(0, 2));
       })
       .catch(() => {});
   }, []);
@@ -54,6 +54,11 @@ export default function SpecialShowcase() {
   // ── Abrir showcase ────────────────────────────────────────────────
   const openShowcase = () => setIsOpen(true);
 
+  // ── Helpers: selectores siempre dentro de windowRef ──────────────
+  const q = (sel: string) => windowRef.current
+    ? Array.from(windowRef.current.querySelectorAll<HTMLElement>(sel))
+    : [];
+
   // Animación de apertura: la "pantalla" encoge de 100% a 80%
   useEffect(() => {
     if (!isOpen) return;
@@ -61,66 +66,67 @@ export default function SpecialShowcase() {
     const win     = windowRef.current;
     if (!overlay || !win) return;
 
-    requestAnimationFrame(() => {
+    // Doble rAF: React commit → browser paint → GSAP
+    requestAnimationFrame(() => requestAnimationFrame(() => {
       gsap.set(overlay, { autoAlpha: 0 });
       gsap.set(win, { top: 0, left: 0, right: 0, bottom: 0, borderRadius: 0 });
+
+      const cards   = q(".ss-card");
+      const header  = q(".ss-win-header");
 
       const tl = gsap.timeline();
       tl
         .to(overlay, { autoAlpha: 1, duration: 0.4, ease: "power2.out" })
-        // La pantalla encoge hacia el centro con margen igual en todos los lados
         .to(win, {
           top: "5vh", left: "10vw", right: "10vw", bottom: "5vh",
           borderRadius: 20,
           duration: 0.78,
           ease: "power3.inOut",
         }, "-=0.15")
-        .from(".ss-win-header", { opacity: 0, duration: 0.35 }, "-=0.2")
-        .from(".ss-card", {
-          opacity: 0,
-          y: 30,
-          stagger: 0.15,
-          duration: 0.6,
-          ease: "power3.out",
-        }, "-=0.3");
-    });
+        .from(header, { opacity: 0, duration: 0.35 }, "-=0.2");
+
+      if (cards.length) {
+        tl.from(cards, { opacity: 0, y: 30, stagger: 0.15, duration: 0.6, ease: "power3.out" }, "-=0.3");
+      }
+    }));
   }, [isOpen]);
 
   // ── Abrir detalle de un proyecto ──────────────────────────────────
   const openProject = (idx: number) => {
-    gsap.to(".ss-cards-grid", {
-      opacity: 0,
-      y: -18,
-      scale: 0.98,
-      duration: 0.3,
-      ease: "power2.in",
+    const grid = q(".ss-cards-grid");
+    if (!grid.length) { setActiveIdx(idx); return; }
+
+    gsap.to(grid, {
+      opacity: 0, y: -18, scale: 0.98,
+      duration: 0.3, ease: "power2.in",
       onComplete: () => {
         setActiveIdx(idx);
-        requestAnimationFrame(() => {
-          gsap.fromTo(".ss-detail",
-            { opacity: 0, y: 28 },
-            { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" }
-          );
-        });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const detail = q(".ss-detail");
+          if (detail.length) {
+            gsap.fromTo(detail, { opacity: 0, y: 28 }, { opacity: 1, y: 0, duration: 0.65, ease: "power3.out" });
+          }
+        }));
       },
     });
   };
 
   // ── Volver a las dos cards ────────────────────────────────────────
   const closeProject = () => {
-    gsap.to(".ss-detail", {
-      opacity: 0,
-      y: -16,
-      duration: 0.28,
-      ease: "power2.in",
+    const detail = q(".ss-detail");
+    if (!detail.length) { setActiveIdx(null); return; }
+
+    gsap.to(detail, {
+      opacity: 0, y: -16,
+      duration: 0.28, ease: "power2.in",
       onComplete: () => {
         setActiveIdx(null);
-        requestAnimationFrame(() => {
-          gsap.fromTo(".ss-cards-grid",
-            { opacity: 0, y: 22, scale: 0.98 },
-            { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" }
-          );
-        });
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          const grid = q(".ss-cards-grid");
+          if (grid.length) {
+            gsap.fromTo(grid, { opacity: 0, y: 22, scale: 0.98 }, { opacity: 1, y: 0, scale: 1, duration: 0.6, ease: "power3.out" });
+          }
+        }));
       },
     });
   };
@@ -131,18 +137,23 @@ export default function SpecialShowcase() {
     const win     = windowRef.current;
     if (!overlay || !win) return;
 
+    const inner = [
+      ...q(".ss-cards-grid"),
+      ...q(".ss-detail"),
+      ...q(".ss-win-header"),
+    ].filter(Boolean);
+
     const tl = gsap.timeline({
       onComplete: () => { setIsOpen(false); setActiveIdx(null); },
     });
+    if (inner.length) {
+      tl.to(inner, { opacity: 0, duration: 0.22, ease: "power2.in" });
+    }
     tl
-      .to([".ss-cards-grid", ".ss-detail", ".ss-win-header"], {
-        opacity: 0, duration: 0.22, ease: "power2.in",
-      })
-      // La pantalla se expande de vuelta a full screen
       .to(win, {
         top: 0, left: 0, right: 0, bottom: 0, borderRadius: 0,
         duration: 0.6, ease: "power3.inOut",
-      }, "-=0.05")
+      }, inner.length ? "-=0.05" : 0)
       .to(overlay, { autoAlpha: 0, duration: 0.35, ease: "power2.in" }, "-=0.25");
   };
 
@@ -233,6 +244,7 @@ export default function SpecialShowcase() {
             letter-spacing: 0.18em;
             color: #f71422;
             text-align: center;
+            width: 40%;
           }
 
           /* ── Overlay oscuro ──────────────────────────────────── */
@@ -589,7 +601,7 @@ export default function SpecialShowcase() {
         </button>
 
         <p className="ss-subtitle">
-          Dos proyectos que definen cómo trabajo.
+          Algunos proyectos no son solo código. Son el resultado de ver un problema real, hablar con quien lo sufre, y construir algo que lo resuelva de verdad. Así nació lo más importante que hice hasta ahora.
         </p>
       </section>
 

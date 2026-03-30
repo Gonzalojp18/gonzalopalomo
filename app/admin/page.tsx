@@ -87,6 +87,7 @@ type Project = {
   coverImage?: string;
   liveUrl?: string;
   order: number;
+  special: boolean;
 };
 
 // ── Contacts Panel ────────────────────────────────────────────────────
@@ -241,6 +242,7 @@ export default function AdminPage() {
     coverImage: "",
     liveUrl: "",
     order: 0,
+    special: false,
   });
 
   const [tagInput, setTagInput] = useState("");
@@ -316,6 +318,7 @@ export default function AdminPage() {
       coverImage: "",
       liveUrl: "",
       order: 0,
+      special: false,
     });
     setTagInput("");
   };
@@ -490,11 +493,45 @@ export default function AdminPage() {
             </div>
             <div className="form-group" style={{ maxWidth: "200px" }}>
               <label>Orden de aparición</label>
-              <input 
-                type="number" 
-                value={formData.order} 
-                onChange={(e) => setFormData({...formData, order: parseInt(e.target.value) || 0})} 
+              <input
+                type="number"
+                value={formData.order}
+                onChange={(e) => setFormData({...formData, order: parseInt(e.target.value) || 0})}
               />
+            </div>
+
+            {/* ── Special Project toggle ── */}
+            <div className="form-group">
+              <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", textTransform: "none", letterSpacing: 0, fontSize: 13, color: formData.special ? "#f71422" : "rgba(247,244,241,0.5)" }}>
+                <div
+                  onClick={() => setFormData({...formData, special: !formData.special})}
+                  style={{
+                    width: 44, height: 24, borderRadius: 50,
+                    background: formData.special ? "#f71422" : "rgba(247,244,241,0.08)",
+                    border: `1px solid ${formData.special ? "#f71422" : "rgba(247,244,241,0.14)"}`,
+                    position: "relative", flexShrink: 0, cursor: "pointer",
+                    transition: "background 0.25s, border-color 0.25s",
+                  }}
+                >
+                  <div style={{
+                    position: "absolute", top: 2,
+                    left: formData.special ? "calc(100% - 22px)" : 2,
+                    width: 18, height: 18, borderRadius: "50%",
+                    background: "#f7f4f1",
+                    transition: "left 0.25s cubic-bezier(0.25,1,0.5,1)",
+                  }} />
+                </div>
+                <span>
+                  <strong style={{ display: "block", fontSize: 12, letterSpacing: "0.06em", textTransform: "uppercase" }}>
+                    Proyecto Especial
+                  </strong>
+                  <span style={{ fontSize: 11, color: "rgba(247,244,241,0.3)", fontWeight: 400 }}>
+                    {formData.special
+                      ? "Aparece en Special Showcase — NO en la vista de proyectos"
+                      : "Aparece en la vista de proyectos normal"}
+                  </span>
+                </span>
+              </label>
             </div>
 
             <div style={{ marginTop: "32px" }}>
@@ -527,7 +564,14 @@ export default function AdminPage() {
               {projects.map((proj) => (
                 <div key={proj._id} className="project-item">
                   <div>
-                    <div className="proj-name">{proj.name}</div>
+                    <div className="proj-name" style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                      {proj.name}
+                      {proj.special && (
+                        <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: "0.14em", textTransform: "uppercase", color: "#f71422", border: "1px solid rgba(247,20,34,0.35)", borderRadius: 4, padding: "2px 7px" }}>
+                          especial
+                        </span>
+                      )}
+                    </div>
                     <div className="proj-info">{proj.client} • {proj.year} • Orden: {proj.order}</div>
                   </div>
                   <div className="actions">

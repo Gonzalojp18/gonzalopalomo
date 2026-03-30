@@ -10,6 +10,7 @@ export interface IProject extends Document {
   liveUrl?: string;
   order: number;
   featured: boolean;
+  special: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -25,6 +26,7 @@ const ProjectSchema: Schema = new Schema(
     liveUrl: { type: String, required: false },
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
+    special: { type: Boolean, default: false },
   },
   {
     timestamps: true,
