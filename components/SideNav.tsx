@@ -4,13 +4,13 @@ import { useState, useRef, useEffect } from "react";
 import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 
 const NAV_LINKS = [
-  { num: "I.", label: "INCIO",       href: "#hero"       },
-  { num: "II.", label: "MANIFIESTO", href: "#manifesto"  },
-  { num: "III.", label: "SOBRE MI",     href: "#about"      },
-  { num: "IV.", label: "PROYECTOS", href: "#proyectos"  },
+  { num: "I.",   label: "INICIO",     href: "#hero"      },
+  { num: "II.",  label: "MANIFIESTO", href: "#manifesto" },
+  { num: "III.", label: "PROYECTOS",  href: "#proyectos" },
+  { num: "IV.",  label: "SOBRE MI",   href: "#about"     },
 ];
 
-const SECTION_IDS = ["hero", "manifesto", "about", "proyectos"];
+const SECTION_IDS = ["hero", "manifesto", "proyectos", "about"];
 
 export default function SideNav() {
   const [isOpen, setIsOpen]       = useState(false);

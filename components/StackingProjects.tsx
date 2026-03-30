@@ -224,7 +224,7 @@ export default function StackingProjects() {
           pin: true,
           anticipatePin: 1,
           start: "top top",
-          end: `+=${(N - 1) * SCROLL_PER_CARD}`,
+          end: () => `+=${(N - 1) * SCROLL_PER_CARD}`,
           scrub: 1.8,
           invalidateOnRefresh: true,
         },
@@ -239,8 +239,16 @@ export default function StackingProjects() {
         }
       });
 
-      // Recalcula posiciones de todos los triggers después de crear los de proyectos
-      ScrollTrigger.refresh();
+      // Doble rAF: espera 2 ciclos de paint para que el pin spacer esté
+      // completamente en el DOM y el browser haya relayouteado antes de
+      // recalcular todos los ScrollTriggers. Luego notifica a otros
+      // componentes (About) que deben refrescar sus propios triggers.
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          ScrollTrigger.refresh();
+          window.dispatchEvent(new Event("projects:pinned"));
+        });
+      });
     },
     { scope: sectionRef, dependencies: [projects, loading] }
   );

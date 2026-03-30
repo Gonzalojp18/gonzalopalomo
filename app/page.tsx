@@ -24,9 +24,9 @@ export default function Home() {
 
       <div id="hero"><Hero /></div>
       <div id="manifesto"><Manifesto /></div>
-      <div id="about"><About /></div>
+            <div id="proyectos"><StackingProjects /></div>
       <Marquee />
-      <div id="proyectos"><StackingProjects /></div>
+      <div id="about"><About /></div>
       <Footer />
       <ContactModal />
       <LoadingScreen />

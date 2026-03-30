@@ -97,6 +97,16 @@ export default function About() {
       .catch(() => {});
   }, []);
 
+  // Cuando StackingProjects termina de pinear y agrega su spacer,
+  // los offsets de About quedan desplazados. Refrescamos sus triggers.
+  useEffect(() => {
+    const onProjectsPinned = () => {
+      requestAnimationFrame(() => ScrollTrigger.refresh());
+    };
+    window.addEventListener("projects:pinned", onProjectsPinned);
+    return () => window.removeEventListener("projects:pinned", onProjectsPinned);
+  }, []);
+
   // Mostrar hint solo cuando la sección está en el viewport (mobile)
   useEffect(() => {
     const section = sectionRef.current;
