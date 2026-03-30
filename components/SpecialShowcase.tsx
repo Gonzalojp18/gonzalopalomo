@@ -214,6 +214,7 @@ export default function SpecialShowcase() {
             letter-spacing: 0.18em;
             color: rgba(13,11,10,0.45);
             text-align: center;
+            width: 50%;
           }
 
           /* ── Overlay ───────────────────────────────────────────── */
@@ -234,6 +235,8 @@ export default function SpecialShowcase() {
             display: flex;
             flex-direction: column;
             z-index: 310;
+            /* La ventana ocupa su bounding box exacto — el scroll vive en .ss-inner */
+            min-height: 0;
           }
 
           /* ── Topbar ────────────────────────────────────────────── */
@@ -280,6 +283,7 @@ export default function SpecialShowcase() {
           /* ── Contenido (área scrollable bajo el topbar) ─────────── */
           .ss-inner {
             flex: 1;
+            min-height: 0;
             overflow-y: auto;
             overflow-x: hidden;
             scrollbar-width: none;
@@ -695,7 +699,7 @@ export default function SpecialShowcase() {
         </button>
 
         <p className="ss-subtitle">
-          Dos proyectos que definen cómo trabajo.
+          Algunos proyectos no son solo código. Son el resultado de ver un problema real, hablar con quien lo sufre y construir algo que lo resuelva de verdad. Así nació lo más importante que hice hasta ahora.
         </p>
       </section>
 
@@ -720,7 +724,9 @@ export default function SpecialShowcase() {
             </header>
 
             {/* ── Scroll inner ──────────────────────────────────── */}
-            <div ref={activeIdx !== null ? scrollRef : undefined} className="ss-inner">
+            {/* data-lenis-prevent: le indica a Lenis que no intercepte */}
+            {/* los eventos de wheel dentro de este contenedor          */}
+            <div ref={activeIdx !== null ? scrollRef : undefined} className="ss-inner" data-lenis-prevent>
 
               {/* ── Cards view ──────────────────────────────────── */}
               {activeIdx === null && (
