@@ -80,6 +80,7 @@ function PhotoUploadPanel() {
 type Project = {
   _id?: string;
   name: string;
+  details?: string;
   client?: string;
   year: string;
   tags: string[];
@@ -235,6 +236,7 @@ export default function AdminPage() {
   // Form State
   const [formData, setFormData] = useState<Project>({
     name: "",
+    details: "",
     client: "",
     year: new Date().getFullYear().toString(),
     tags: [],
@@ -311,6 +313,7 @@ export default function AdminPage() {
     setEditingId(null);
     setFormData({
       name: "",
+      details: "",
       client: "",
       year: new Date().getFullYear().toString(),
       tags: [],
@@ -420,13 +423,27 @@ export default function AdminPage() {
           <form onSubmit={handleSubmit}>
             <div className="form-group">
               <label>Nombre del Proyecto</label>
-              <input 
-                type="text" 
-                value={formData.name} 
-                onChange={(e) => setFormData({...formData, name: e.target.value})} 
-                required 
+              <input
+                type="text"
+                value={formData.name}
+                onChange={(e) => setFormData({...formData, name: e.target.value})}
+                required
               />
             </div>
+            {formData.special && (
+              <div className="form-group">
+                <label style={{ color: "#f71422" }}>Título narrativo — Special Showcase</label>
+                <input
+                  type="text"
+                  value={formData.details ?? ""}
+                  onChange={(e) => setFormData({...formData, details: e.target.value})}
+                  placeholder="Ej: Cómo rediseñé la experiencia de delivery end-to-end"
+                />
+                <p style={{ fontSize: 10, color: "rgba(247,244,241,0.3)", marginTop: 6 }}>
+                  Aparece como título principal al abrir el proyecto en la ventana especial.
+                </p>
+              </div>
+            )}
             <div className="form-group" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "20px" }}>
               <div>
                 <label>Cliente</label>

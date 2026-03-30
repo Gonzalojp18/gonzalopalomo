@@ -6,6 +6,7 @@ import { gsap, useGSAP } from "@/lib/gsap";
 type Project = {
   _id: string;
   name: string;
+  details?: string;
   client?: string;
   year: string;
   tags: string[];
@@ -676,7 +677,7 @@ export default function SpecialShowcase() {
                       <span className="ss-detail-eyebrow-line" />
                       {proj.year}{proj.client ? ` · ${proj.client}` : ""}
                     </div>
-                    <h2 className="ss-detail-title">{proj.name}</h2>
+                    <h2 className="ss-detail-title">{proj.details || proj.name}</h2>
                     <div className="ss-detail-sep" />
                     <p className="ss-detail-desc">{proj.description}</p>
                     <div className="ss-detail-tags">

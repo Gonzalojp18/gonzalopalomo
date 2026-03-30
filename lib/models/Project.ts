@@ -2,6 +2,7 @@ import mongoose, { Schema, Document } from 'mongoose';
 
 export interface IProject extends Document {
   name: string;
+  details?: string;
   client?: string;
   year: string;
   tags: string[];
@@ -18,6 +19,7 @@ export interface IProject extends Document {
 const ProjectSchema: Schema = new Schema(
   {
     name: { type: String, required: true },
+    details: { type: String, required: false },
     client: { type: String, required: false },
     year: { type: String, required: true },
     tags: { type: [String], required: true },
@@ -33,5 +35,15 @@ const ProjectSchema: Schema = new Schema(
   }
 );
 
-// Mongoose model instance is created only once.
-export default mongoose.models.Project || mongoose.model<IProject>('Project', ProjectSchema);
+// En desarrollo, Next.js HMR re-evalúa módulos pero mongoose.models persiste,
+// causando que el modelo viejo (sin nuevos campos) quede cacheado.
+// Forzamos recompilación en dev; en producción el proceso arranca limpio.
+if (process.env.NODE_ENV !== 'production') {
+  delete (mongoose.models as Record<string, unknown>)['Project'];
+}
+
+const ProjectModel: mongoose.Model<IProject> =
+  (mongoose.models['Project'] as mongoose.Model<IProject>) ||
+  mongoose.model<IProject>('Project', ProjectSchema);
+
+export default ProjectModel;

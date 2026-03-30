@@ -34,10 +34,11 @@ export async function PUT(req: NextRequest, { params }: RouteParams) {
     const body = await req.json();
     await connectDB();
     
-    const updatedProject = await Project.findByIdAndUpdate(id, body, {
-      new: true, // Devuelve el documento modificado
-      runValidators: true, // Corre las validaciones de Mongoose en actuaizaciones
-    });
+    const updatedProject = await Project.findByIdAndUpdate(
+      id,
+      { $set: body },
+      { new: true, runValidators: true }
+    );
 
     if (!updatedProject) {
       return NextResponse.json({ error: "Proyecto no encontrado" }, { status: 404 });
