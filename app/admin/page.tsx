@@ -475,6 +475,79 @@ function SpecialEditPanel() {
   );
 }
 
+// ── Site Settings Panel ───────────────────────────────────────────────
+function SiteSettingsPanel() {
+  const [caption, setCaption] = useState("");
+  const [saving,  setSaving]  = useState(false);
+  const [saved,   setSaved]   = useState(false);
+
+  useEffect(() => {
+    fetch("/api/settings")
+      .then(r => r.json())
+      .then(data => setCaption(data.hobbyCaption ?? ""))
+      .catch(() => {});
+  }, []);
+
+  const save = async () => {
+    setSaving(true);
+    await fetch("/api/settings", {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ hobbyCaption: caption }),
+    });
+    setSaving(false);
+    setSaved(true);
+    setTimeout(() => setSaved(false), 2500);
+  };
+
+  return (
+    <div style={{ marginTop: 64 }}>
+      <h2 style={{ fontFamily: "var(--font-serif)", fontSize: 26, fontStyle: "italic", marginBottom: 6 }}>
+        About — Intereses & Hobbies
+      </h2>
+      <p style={{ fontSize: 12, color: "rgba(247,244,241,0.4)", marginBottom: 28 }}>
+        Descripción que aparece debajo del título{" "}
+        <span style={{ color: "#f71422" }}>"Más allá del código"</span>{" "}
+        en la sección Sobre mí.
+      </p>
+      <div style={{ background: "#1a1614", borderRadius: 16, padding: 28, border: "1px solid rgba(247,244,241,0.05)", maxWidth: 680 }}>
+        <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 10 }}>
+          Descripción / Leyenda
+        </label>
+        <textarea
+          rows={4}
+          value={caption}
+          onChange={e => setCaption(e.target.value)}
+          placeholder="Ej: Fuera del código encuentro mi pausa en la fotografía callejera..."
+          style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "12px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 13, lineHeight: 1.7, resize: "vertical" }}
+        />
+        <button
+          onClick={save}
+          disabled={saving}
+          style={{
+            marginTop: 16,
+            padding: "12px 28px",
+            borderRadius: 50,
+            background: saved ? "#22c55e" : "#f71422",
+            border: "none",
+            color: "#f7f4f1",
+            fontFamily: "inherit",
+            fontSize: 11,
+            fontWeight: 700,
+            letterSpacing: "0.12em",
+            textTransform: "uppercase",
+            cursor: saving ? "not-allowed" : "pointer",
+            opacity: saving ? 0.7 : 1,
+            transition: "background 0.3s",
+          }}
+        >
+          {saving ? "Guardando..." : saved ? "✓ Guardado" : "Guardar"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 export default function AdminPage() {
   const router = useRouter();
   const [projects, setProjects] = useState<Project[]>([]);
@@ -865,6 +938,10 @@ export default function AdminPage() {
       <div style={{ height: 1, background: "rgba(247,20,34,0.15)", margin: "60px 0 0" }} />
 
       <SpecialEditPanel />
+
+      <div style={{ height: 1, background: "rgba(247,244,241,0.06)", margin: "60px 0 0" }} />
+
+      <SiteSettingsPanel />
 
       <div style={{ height: 1, background: "rgba(247,244,241,0.06)", margin: "60px 0 0" }} />
 

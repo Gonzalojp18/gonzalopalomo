@@ -88,6 +88,16 @@ export default function About() {
   const trackRef = useRef<HTMLDivElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const [photos, setPhotos] = useState<CloudinaryPhoto[]>([]);
+  const [hobbyCaption, setHobbyCaption] = useState("");
+
+  // Cargar caption de hobbies desde settings
+  useEffect(() => {
+    fetch("/api/settings")
+      .then((r) => r.json())
+      .then((data) => setHobbyCaption(data.hobbyCaption ?? ""))
+      .catch(() => {});
+  }, []);
+
   // GSAP no se registra en mount: espera a que StackingProjects confirme
   // que su pin spacer ya está en el DOM (evento "projects:pinned").
   // Esto elimina la race condition donde About calculaba posiciones con
@@ -956,6 +966,19 @@ export default function About() {
                 Más allá<br />
                 del <em>código.</em>
               </h2>
+              {hobbyCaption && (
+                <p style={{
+                  fontFamily: "var(--font-sans)",
+                  fontSize: "14px",
+                  fontWeight: 300,
+                  lineHeight: 1.75,
+                  color: "rgba(247,244,241,0.52)",
+                  maxWidth: "420px",
+                  marginTop: "16px",
+                }}>
+                  {hobbyCaption}
+                </p>
+              )}
             </div>
           </div>
 
