@@ -48,11 +48,11 @@ export function middleware(req: NextRequest) {
   }
 
   // La página de login es la única ruta de /admin accesible sin sesión
-  if (pathname === "/admin/login") {
+  if (pathname === "/admin/login" || pathname === "/admin/login/") {
     return NextResponse.next();
   }
 
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
 
   // Si la env var no está configurada, bloqueo total
   if (!secret) {

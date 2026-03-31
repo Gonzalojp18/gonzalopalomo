@@ -194,8 +194,7 @@ export default function StackingProjects() {
       try {
         const res = await fetch("/api/projects");
         if (!res.ok) {
-          const errData = await res.json();
-          throw new Error(errData.error || "API Error");
+          throw new Error(`API Error ${res.status}`);
         }
         const data = await res.json();
         const normal = Array.isArray(data) ? data.filter((p: Project & { special?: boolean }) => !p.special) : [];

@@ -95,8 +95,9 @@ export default function ContactModal() {
         body: JSON.stringify(form),
       });
       if (!res.ok) {
-        const d = await res.json();
-        throw new Error(d.error || "Error al enviar.");
+        let msg = "Error al enviar.";
+        try { const d = await res.json(); msg = d.error || msg; } catch {}
+        throw new Error(msg);
       }
       setSent(true);
     } catch (err: unknown) {

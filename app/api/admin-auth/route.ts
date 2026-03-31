@@ -7,14 +7,14 @@ const COOKIE_MAX_AGE = 60 * 60 * 24 * 7; // 7 días en segundos
 export async function POST(req: NextRequest) {
   const { password } = await req.json();
 
-  const validPassword = process.env.ADMIN_PASSWORD;
-  const sessionSecret = process.env.ADMIN_SESSION_SECRET;
+  const validPassword = process.env.ADMIN_PASSWORD?.trim();
+  const sessionSecret = process.env.ADMIN_SESSION_SECRET?.trim();
 
   if (!validPassword || !sessionSecret) {
     return NextResponse.json({ error: "Servidor mal configurado" }, { status: 500 });
   }
 
-  if (password !== validPassword) {
+  if (password.trim() !== validPassword) {
     return NextResponse.json({ error: "Contraseña incorrecta" }, { status: 401 });
   }
 

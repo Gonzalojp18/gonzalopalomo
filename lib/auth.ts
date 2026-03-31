@@ -9,7 +9,7 @@ import { NextRequest, NextResponse } from "next/server";
  *   if (auth) return auth;
  */
 export function requireAdmin(req: NextRequest): NextResponse | null {
-  const secret = process.env.ADMIN_SESSION_SECRET;
+  const secret = process.env.ADMIN_SESSION_SECRET?.trim();
 
   // Si la env var no está configurada, bloqueo total
   if (!secret) {
