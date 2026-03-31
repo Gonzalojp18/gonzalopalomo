@@ -34,6 +34,7 @@ export default function Hero() {
         .from(".hero-topbar", { opacity: 0, y: -18, duration: 0.7 })
         .from(".hero-role-line", { opacity: 0, y: 50, duration: 1.0, stagger: 0.15 }, "-=0.3")
         .from(".hero-name-author", { opacity: 0, x: -20, duration: 1.0 }, "-=0.6")
+        .from(".hero-quote", { opacity: 0, x: -14, duration: 0.9 }, "-=0.5")
         .from(".hero-photo-wrap", { opacity: 0, scale: 0.97, duration: 1.3 }, "-=0.9")
         .from(".hero-separator", { scaleX: 0, transformOrigin: "left center", duration: 0.9 }, "-=0.8")
         .from(".hero-bottombar", { opacity: 0, y: 14, duration: 0.7 }, "-=0.6");
@@ -305,6 +306,32 @@ export default function Hero() {
           50%       { transform: translateY(5px); }
         }
 
+        /* ── Quote ────────────────────────────────────────────── */
+        .hero-quote {
+          font-family: var(--font-serif);
+          font-style: italic;
+          font-size: clamp(12px, 1.05vw, 15px);
+          line-height: 1.65;
+          color: rgba(13, 11, 10, 0.38);
+          max-width: 360px;
+          margin: 18px 0 0 64px;
+          padding-left: 14px;
+          border-left: 1px solid rgba(247, 20, 34, 0.35);
+          position: relative;
+          z-index: 3;
+        }
+        .hero-quote cite {
+          display: block;
+          font-style: normal;
+          font-family: var(--font-sans);
+          font-size: 9px;
+          font-weight: 500;
+          letter-spacing: 0.2em;
+          text-transform: uppercase;
+          color: rgba(13, 11, 10, 0.25);
+          margin-top: 7px;
+        }
+
         /* Remove unused hero-edge-tag CSS to avoid dead code */
 
         /* ── Mobile ─────────────────────────────────────────────── */
@@ -343,6 +370,11 @@ export default function Hero() {
             z-index: 3;
             margin-top: 20px;
             margin-bottom: 0;
+          }
+
+          .hero-quote {
+            margin-left: 0;
+            font-size: 12px;
           }
 
           /* Foto: abajo derecha, decorativa, muy baja opacidad */
@@ -387,10 +419,11 @@ export default function Hero() {
           <div className="hero-role-line hero-role-line--sub" style={{ overflow: 'hidden' }}><div style={{ display: 'inline-block' }}>DESIGNER</div></div>
         </div>
 
-        {/* Firma del autor */}
-        <div className="hero-name-author">
-          Desarrollado end-to-end por Gonzalo Palomo
-        </div>
+        {/* Quote de autor */}
+        <blockquote className="hero-quote">
+          En la periferia de lo que ignoramos, está la sabiduría que realmente necesitamos.
+          <cite>— Gonzalo Palomo</cite>
+        </blockquote>
 
         {/* Glow decorativo detrás de la foto */}
         <div className="hero-glow" aria-hidden="true" />
