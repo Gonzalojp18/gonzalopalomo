@@ -7,7 +7,7 @@ const SOCIAL_LINKS = [
   { label: "LinkedIn",  href: "https://www.linkedin.com/in/gonzalopalomo/" },
   { label: "GitHub",    href: "https://github.com/gonzalojp18"           },
   { label: "Medium",    href: "https://medium.com/@pgonzalojose"          },
-  { label: "Instagram", href: "https://www.instagram.com/gonzalojp18"    },
+  { label: "Instagram", href: "https://www.instagram.com/gonzalojp.18"    },
 ];
 
 export default function Footer() {
