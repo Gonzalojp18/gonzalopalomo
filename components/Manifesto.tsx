@@ -31,7 +31,7 @@ import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
 // a la palabra para que el underline los incluya (tipográficamente correcto)
 const WORDS = [
   "El", "producto", "no", "es",
-  "la", "interfaces,", "es", "el",
+  "la", "interfaz,", "es", "el",
   "recorrido",
 ];
 
