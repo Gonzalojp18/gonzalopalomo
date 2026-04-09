@@ -89,6 +89,7 @@ type Project = {
   coverImage?: string;
   galleryImages?: string[];
   liveUrl?: string;
+  repoUrl?: string;
   order: number;
   special: boolean;
 };
@@ -375,6 +376,19 @@ function SpecialEditPanel() {
                 style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "11px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 14 }}
               />
             </div>
+
+            <div>
+              <label style={{ display: "block", fontSize: 10, textTransform: "uppercase", letterSpacing: "0.14em", color: "rgba(247,244,241,0.35)", marginBottom: 8 }}>
+                URL Repositorio GitHub
+              </label>
+              <input
+                type="text"
+                value={selected.repoUrl ?? ""}
+                onChange={e => setSelected({ ...selected, repoUrl: e.target.value })}
+                placeholder="https://github.com/..."
+                style={{ width: "100%", background: "#0d0b0a", border: "1px solid rgba(247,244,241,0.1)", padding: "11px 14px", borderRadius: 8, color: "#f7f4f1", fontFamily: "inherit", fontSize: 14 }}
+              />
+            </div>
           </div>
 
           {/* Right: gallery */}
@@ -571,6 +585,7 @@ export default function AdminPage() {
     coverImage: "",
     galleryImages: [],
     liveUrl: "",
+    repoUrl: "",
     order: 0,
     special: false,
   });
@@ -650,6 +665,7 @@ export default function AdminPage() {
       coverImage: "",
       galleryImages: [],
       liveUrl: "",
+      repoUrl: "",
       order: 0,
       special: false,
     });
@@ -836,6 +852,14 @@ export default function AdminPage() {
                 type="text" 
                 value={formData.liveUrl} 
                 onChange={(e) => setFormData({...formData, liveUrl: e.target.value})} 
+              />
+            </div>
+            <div className="form-group">
+              <label>URL Repositorio GitHub (Opcional)</label>
+              <input 
+                type="text" 
+                value={formData.repoUrl ?? ""} 
+                onChange={(e) => setFormData({...formData, repoUrl: e.target.value})} 
               />
             </div>
             <div className="form-group" style={{ maxWidth: "200px" }}>

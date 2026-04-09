@@ -11,6 +11,7 @@ export interface IProject extends Document {
   coverImage?: string;
   galleryImages?: string[];
   liveUrl?: string;
+  repoUrl?: string;
   order: number;
   featured: boolean;
   special: boolean;
@@ -30,6 +31,7 @@ const ProjectSchema: Schema = new Schema(
     coverImage: { type: String, required: false },
     galleryImages: { type: [String], default: [] },
     liveUrl: { type: String, required: false },
+    repoUrl: { type: String, required: false },
     order: { type: Number, default: 0 },
     featured: { type: Boolean, default: false },
     special: { type: Boolean, default: false },

@@ -15,6 +15,7 @@ type Project = {
   coverImage?: string;
   galleryImages?: string[];
   liveUrl?: string;
+  repoUrl?: string;
 };
 
 export default function SpecialShowcase() {
@@ -851,16 +852,30 @@ export default function SpecialShowcase() {
                           <p className="ss-sidebar-label">Año</p>
                           <p className="ss-sidebar-value">{proj.year}</p>
                         </div>
-                        {proj.liveUrl && (
+                        {(proj.liveUrl || proj.repoUrl) && (
                           <div className="ss-sidebar-block ss-reveal">
-                            <a
-                              href={proj.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="ss-site-link"
-                            >
-                              Visit site ↗
-                            </a>
+                            <p className="ss-sidebar-label">Links</p>
+                            {proj.liveUrl ? (
+                              <a
+                                href={proj.liveUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="ss-site-link"
+                              >
+                                Visit site ↗
+                              </a>
+                            ) : null}
+                            {proj.repoUrl ? (
+                              <a
+                                href={proj.repoUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="ss-site-link"
+                                style={{ marginLeft: proj.liveUrl ? "16px" : undefined }}
+                              >
+                                GitHub ↗
+                              </a>
+                            ) : null}
                           </div>
                         )}
                       </aside>
