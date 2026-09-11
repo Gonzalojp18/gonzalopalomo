@@ -21,11 +21,9 @@ import LoadingScreen from "@/components/LoadingScreen";
 export default function Home() {
   return (
     <main>
-      {/* ── FASE 1: CONTEXTO Y VISIÓN ─────────────────────────── */}
-
       <div id="hero"><Hero /></div>
       <div id="manifesto"><Manifesto /></div>
-            <div id="proyectos"><StackingProjects /></div>
+      <div id="proyectos"><StackingProjects /></div>
       <SpecialShowcase />
       <Marquee />
       <div id="about"><About /></div>

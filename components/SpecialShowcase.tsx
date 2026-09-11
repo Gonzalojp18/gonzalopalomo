@@ -153,13 +153,13 @@ export default function SpecialShowcase() {
           /* ── Teaser ────────────────────────────────────────────── */
           .ss-section {
             position: relative;
-            min-height: 50vh;
+            min-height: 30vh;
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
             gap: 26px;
-            padding: 80px 40px;
+            padding: 48px 40px;
             background: #f7f4f1;
           }
           .ss-eyebrow {

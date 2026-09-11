@@ -40,7 +40,7 @@ export default function Footer() {
 
         .ft-section {
           position: relative;
-          background: #f5f1ee;
+          background: #0d0b0a;
           padding: 72px 64px 48px;
           overflow: hidden;
         }
@@ -53,7 +53,7 @@ export default function Footer() {
           background: linear-gradient(
             90deg,
             rgba(247,20,34,0.5) 0%,
-            rgba(13,11,10,0.1)  60%,
+            rgba(247,244,241,0.1)  60%,
             transparent 100%
           );
         }
@@ -72,7 +72,7 @@ export default function Footer() {
           font-family: var(--font-serif);
           font-size: clamp(52px, 7vw, 96px);
           font-style: italic;
-          color: #0d0b0a;
+          color: #f7f4f1;
           line-height: 0.92;
           margin-bottom: 28px;
           letter-spacing: -0.02em;
@@ -86,7 +86,7 @@ export default function Footer() {
           font-family: var(--font-sans);
           font-size: 14px;
           line-height: 1.75;
-          color: rgba(13,11,10,0.52);
+          color: rgba(247,244,241,0.52);
           max-width: 380px;
           margin-bottom: 32px;
         }
@@ -99,9 +99,9 @@ export default function Footer() {
           font-family: var(--font-sans);
           font-size: 14px;
           font-weight: 600;
-          color: #0d0b0a;
+          color: #f7f4f1;
           text-decoration: none;
-          border-bottom: 1px solid rgba(13,11,10,0.2);
+          border-bottom: 1px solid rgba(247,244,241,0.2);
           padding-bottom: 4px;
           transition: color 0.2s, border-color 0.2s;
           margin-bottom: 48px;
@@ -120,7 +120,7 @@ export default function Footer() {
           font-weight: 600;
           letter-spacing: 0.28em;
           text-transform: uppercase;
-          color: rgba(13,11,10,0.3);
+          color: rgba(247,244,241,0.3);
           margin-bottom: 16px;
         }
 
@@ -134,13 +134,13 @@ export default function Footer() {
           font-family: var(--font-sans);
           font-size: 18px;
           font-weight: 500;
-          color: rgba(13,11,10,0.55);
+          color: rgba(247,244,241,0.55);
           text-decoration: none;
           display: inline-flex;
           align-items: center;
           gap: 8px;
           padding: 6px 0;
-          border-bottom: 1px solid rgba(13,11,10,0.06);
+          border-bottom: 1px solid rgba(247,244,241,0.06);
           transition: color 0.2s ease;
           width: fit-content;
         }
@@ -192,7 +192,7 @@ export default function Footer() {
           font-size: clamp(28px, 3.5vw, 52px);
           font-weight: 500;
           text-transform: uppercase;
-          color: #0d0b0a;
+          color: #f7f4f1;
           letter-spacing: -0.01em;
           line-height: 1.0;
         }
@@ -201,7 +201,7 @@ export default function Footer() {
           font-family: var(--font-serif);
           font-size: clamp(14px, 1.4vw, 18px);
           font-style: italic;
-          color: rgba(13,11,10,0.38);
+          color: rgba(247,244,241,0.38);
           margin-top: 10px;
         }
 
@@ -222,7 +222,7 @@ export default function Footer() {
           font-weight: 600;
           letter-spacing: 0.22em;
           text-transform: uppercase;
-          color: rgba(13,11,10,0.35);
+          color: rgba(247,244,241,0.35);
           background: none;
           border: none;
           cursor: pointer;
@@ -243,7 +243,7 @@ export default function Footer() {
           align-items: center;
           margin-top: 20px;
           padding-top: 20px;
-          border-top: 1px solid rgba(13,11,10,0.07);
+          border-top: 1px solid rgba(247,244,241,0.07);
         }
 
         .ft-copy {
@@ -252,16 +252,16 @@ export default function Footer() {
           font-weight: 500;
           letter-spacing: 0.18em;
           text-transform: uppercase;
-          color: rgba(13,11,10,0.3);
+          color: rgba(247,244,241,0.3);
         }
-        .ft-copy em { font-style: normal; color: rgba(13,11,10,0.45); }
+        .ft-copy em { font-style: normal; color: rgba(247,244,241,0.45); }
 
         .ft-built {
           font-family: var(--font-sans);
           font-size: 10px;
           letter-spacing: 0.15em;
           text-transform: uppercase;
-          color: rgba(13,11,10,0.2);
+          color: rgba(247,244,241,0.2);
         }
 
         /* ── Mobile ── */

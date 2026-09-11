@@ -218,6 +218,8 @@ export default function StackingProjects() {
       const cards = gsap.utils.toArray<HTMLElement>(".pj-card");
       gsap.set(cards.slice(1), { y: "110%" });
 
+      const moreBtn = document.querySelector(".pj-more-projects") as HTMLElement;
+
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: sectionRef.current,
@@ -227,6 +229,15 @@ export default function StackingProjects() {
           end: () => `+=${(N - 1) * SCROLL_PER_CARD}`,
           scrub: 1.8,
           invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            if (moreBtn) {
+              if (self.progress > 0.85) {
+                moreBtn.classList.add("is-visible");
+              } else {
+                moreBtn.classList.remove("is-visible");
+              }
+            }
+          },
         },
       });
 
@@ -291,6 +302,59 @@ export default function StackingProjects() {
           .pj-counter { position: absolute; top: 28px; right: 56px; font-family: var(--font-sans); font-size: 9px; font-weight: 500; letter-spacing: 0.26em; text-transform: uppercase; color: rgba(247,244,241,0.2); z-index: 2; }
           .pj-page-num { position: absolute; bottom: 22px; left: 140px; font-family: var(--font-sans); font-size: 10px; font-weight: 500; letter-spacing: 0.22em; text-transform: uppercase; color: rgba(13,11,10,0.22); z-index: 15; }
 
+          .pj-more-projects {
+            position: absolute;
+            bottom: 32px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+          }
+          .pj-more-projects.is-visible {
+            opacity: 1;
+            pointer-events: auto;
+          }
+          .pj-more-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: transparent;
+            border: 1px solid rgba(13,11,10,0.2);
+            border-radius: 50px;
+            padding: 12px 28px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: background 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+          }
+          .pj-more-btn:hover {
+            background: #0d0b0a;
+            border-color: #0d0b0a;
+            box-shadow: 0 8px 24px rgba(13,11,10,0.2);
+          }
+          .pj-more-btn-text {
+            font-family: var(--font-sans);
+            font-size: 10px;
+            font-weight: 600;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: #0d0b0a;
+            transition: color 0.22s ease;
+          }
+          .pj-more-btn:hover .pj-more-btn-text {
+            color: #f7f4f1;
+          }
+          .pj-more-btn-arrow {
+            font-size: 14px;
+            color: #0d0b0a;
+            transition: color 0.22s ease, transform 0.25s ease;
+          }
+          .pj-more-btn:hover .pj-more-btn-arrow {
+            color: #f7f4f1;
+            transform: translateY(3px);
+          }
+
           @media (max-width: 767px) {
             .pj-header { padding: 56px 24px 36px 80px; }
             .pj-track { margin: 0 16px 32px 80px; }
@@ -298,6 +362,7 @@ export default function StackingProjects() {
             .pj-card-num { right: 20px; top: 16px; font-size: clamp(70px, 20vw, 110px); }
             .pj-card-bottom { flex-direction: column; align-items: flex-start; gap: 14px; }
             .pj-page-num { left: 80px; }
+            .pj-more-projects { bottom: 20px; }
           }
         `}</style>
 
@@ -347,6 +412,12 @@ export default function StackingProjects() {
               </div>
             </div>
           ))}
+        </div>
+        <div className="pj-more-projects" id="pj-more-projects">
+          <a href="#about" className="pj-more-btn">
+            <span className="pj-more-btn-text">Ver más sobre mí</span>
+            <span className="pj-more-btn-arrow">↓</span>
+          </a>
         </div>
         <span className="pj-page-num">V.</span>
       </section>

@@ -316,18 +316,7 @@ export default function About() {
 
         /* ── Separador vertical entre paneles ─────────────── */
         .ab-panel-sep {
-          position: absolute;
-          left: 0;
-          top: 15%;
-          height: 70%;
-          width: 1px;
-          background: linear-gradient(
-            to bottom,
-            transparent,
-            rgba(247,244,241,0.08) 30%,
-            rgba(247,244,241,0.08) 70%,
-            transparent
-          );
+          display: none;
         }
 
         /* ═══════════════════════════════════════════════════════

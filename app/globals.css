@@ -118,8 +118,8 @@ h1, h2, h3, h4, h5, h6 {
 
 /* ── Scrollbar sutil ──────────────────────────────────────────────── */
 ::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--color-off-white); }
-::-webkit-scrollbar-thumb { background: rgba(13, 11, 10, 0.15); border-radius: 3px; }
+::-webkit-scrollbar-track { background: var(--color-dark); }
+::-webkit-scrollbar-thumb { background: rgba(247, 244, 241, 0.15); border-radius: 3px; }
 
 /* ── Text selection color ─────────────────────────────────────────── */
 ::selection         { background: #f71422; color: #f7f4f1; }
