@@ -34,7 +34,7 @@ export default function SpecialShowcase() {
     fetch("/api/projects")
       .then(r => r.json())
       .then((data: (Project & { special?: boolean })[]) => {
-        setProjects(data.filter(p => p.special).slice(0, 2));
+        setProjects(data.filter(p => p.special));
       })
       .catch(() => {});
   }, []);
