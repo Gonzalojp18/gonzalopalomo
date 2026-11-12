@@ -2,17 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { gsap, useGSAP } from "@/lib/gsap";
+import { lockScroll, unlockScroll } from "@/lib/scroll";
+import { DICT, type Lang } from "@/lib/i18n";
 
-const PROJECT_TYPES = [
-  "Desarrollo Web",
-  "App Mobile",
-  "Diseño",
-  "Asesoría",
-  "Creación de Producto",
-  "Otros",
-] as const;
-
-type ProjectType = (typeof PROJECT_TYPES)[number];
+type ProjectType = string;
 
 interface FormState {
   firstName: string;
@@ -30,7 +23,8 @@ const EMPTY_FORM: FormState = {
   message: "",
 };
 
-export default function ContactModal() {
+export default function ContactModal({ lang }: { lang: Lang }) {
+  const t = DICT[lang].contact;
   const [isOpen, setIsOpen]   = useState(false);
   const [form, setForm]       = useState<FormState>(EMPTY_FORM);
   const [sending, setSending] = useState(false);
@@ -47,10 +41,13 @@ export default function ContactModal() {
     return () => window.removeEventListener("contact:open", open);
   }, []);
 
-  // Lock body scroll when open
+  // Bloquea el scroll (incluido Lenis) mientras está abierto; Escape cierra
   useEffect(() => {
-    document.body.style.overflow = isOpen ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
+    if (!isOpen) return;
+    lockScroll();
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setIsOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => { unlockScroll(); window.removeEventListener("keydown", onKey); };
   }, [isOpen]);
 
   // GSAP animations
@@ -84,7 +81,7 @@ export default function ContactModal() {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    if (!form.projectType) { setError("Seleccioná un tipo de proyecto."); return; }
+    if (!form.projectType) { setError(t.selectType); return; }
     setSending(true);
     setError(null);
 
@@ -95,13 +92,13 @@ export default function ContactModal() {
         body: JSON.stringify(form),
       });
       if (!res.ok) {
-        let msg = "Error al enviar.";
+        let msg = t.sendError;
         try { const d = await res.json(); msg = d.error || msg; } catch {}
         throw new Error(msg);
       }
       setSent(true);
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error al enviar.");
+      setError(err instanceof Error ? err.message : t.sendError);
     } finally {
       setSending(false);
     }
@@ -365,46 +362,46 @@ export default function ContactModal() {
       `}</style>
 
       <div ref={overlayRef} className="cm-overlay" onClick={(e) => { if (e.target === overlayRef.current) close(); }}>
-        <div ref={panelRef} className="cm-panel">
-          <button className="cm-close" onClick={close} aria-label="Cerrar">✕</button>
+        <div ref={panelRef} className="cm-panel" role="dialog" aria-modal="true" aria-label={t.dialog} data-lenis-prevent>
+          <button className="cm-close" onClick={close} aria-label={t.close}>✕</button>
 
           {sent ? (
             <div className="cm-success">
               <span className="cm-success-icon">◆</span>
-              <div className="cm-success-title">¡Mensaje recibido!</div>
+              <div className="cm-success-title">{t.sentTitle}</div>
               <p className="cm-success-sub">
-                Te voy a responder a la brevedad.<br />
-                Gracias por escribirme.
+                {t.sentSub[0]}<br />
+                {t.sentSub[1]}
               </p>
-              <button className="cm-success-close" onClick={close}>Cerrar</button>
+              <button className="cm-success-close" onClick={close}>{t.close}</button>
             </div>
           ) : (
             <>
-              <div className="cm-eyebrow">Contacto</div>
+              <div className="cm-eyebrow">{t.eyebrow}</div>
               <h2 className="cm-title">
-                Trabajemos<br />
-                juntos en algo <em>real.</em>
+                {t.title[0]}<br />
+                {t.title[1]}<em>{t.title[2]}</em>
               </h2>
 
               <form onSubmit={handleSubmit} noValidate>
                 <div className="cm-row">
                   <div className="cm-field">
-                    <label className="cm-label">Nombre</label>
+                    <label className="cm-label">{t.first}</label>
                     <input
                       className="cm-input"
                       type="text"
-                      placeholder="Gonzalo"
+                      placeholder={lang === "es" ? "Ana" : "Jane"}
                       value={form.firstName}
                       onChange={(e) => set("firstName", e.target.value)}
                       required
                     />
                   </div>
                   <div className="cm-field">
-                    <label className="cm-label">Apellido</label>
+                    <label className="cm-label">{t.last}</label>
                     <input
                       className="cm-input"
                       type="text"
-                      placeholder="Palomo"
+                      placeholder={lang === "es" ? "García" : "Doe"}
                       value={form.lastName}
                       onChange={(e) => set("lastName", e.target.value)}
                       required
@@ -413,11 +410,11 @@ export default function ContactModal() {
                 </div>
 
                 <div className="cm-field">
-                  <label className="cm-label">Teléfono / WhatsApp</label>
+                  <label className="cm-label">{t.phone}</label>
                   <input
                     className="cm-input"
-                    type="tel"
-                    placeholder="+54 9 11 0000 0000"
+                    type="text"
+                    placeholder={t.phonePh}
                     value={form.phone}
                     onChange={(e) => set("phone", e.target.value)}
                     required
@@ -425,26 +422,26 @@ export default function ContactModal() {
                 </div>
 
                 <div className="cm-field">
-                  <label className="cm-label">Tipo de proyecto</label>
+                  <label className="cm-label">{t.type}</label>
                   <div className="cm-pills">
-                    {PROJECT_TYPES.map((type) => (
+                    {t.types.map(([value, label]) => (
                       <button
-                        key={type}
+                        key={value}
                         type="button"
-                        className={`cm-pill ${form.projectType === type ? "is-selected" : ""}`}
-                        onClick={() => set("projectType", type)}
+                        className={`cm-pill ${form.projectType === value ? "is-selected" : ""}`}
+                        onClick={() => set("projectType", value)}
                       >
-                        {type}
+                        {label}
                       </button>
                     ))}
                   </div>
                 </div>
 
                 <div className="cm-field">
-                  <label className="cm-label">Contame tu proyecto</label>
+                  <label className="cm-label">{t.message}</label>
                   <textarea
                     className="cm-textarea"
-                    placeholder="Brevemente: qué necesitás, en qué etapa está, cuándo querés arrancar..."
+                    placeholder={t.messagePh}
                     value={form.message}
                     onChange={(e) => set("message", e.target.value)}
                     required
@@ -454,7 +451,7 @@ export default function ContactModal() {
                 {error && <p className="cm-error">{error}</p>}
 
                 <button className="cm-submit" type="submit" disabled={sending}>
-                  {sending ? "Enviando..." : <>Enviar mensaje <span>↗</span></>}
+                  {sending ? t.sending : <>{t.send} <span>↗</span></>}
                 </button>
               </form>
             </>

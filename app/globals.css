@@ -1,126 +1,208 @@
 @import "tailwindcss";
 
-/* ── Design Tokens — Gonzalo Palomo Portfolio ────────────────────────
- * Sistema de color y tipografía definido en myself.md
- * Paleta: neutra-cálida con un único acento vibrante
- * Nunca blancos puros, nunca negros absolutos.
+/* ── Design Tokens — Gonzalo Palomo ────────────────────────────────
+ * Paleta neutra-cálida con un único acento.
+ * Todos los grises de texto son sólidos y pasan WCAG AA sobre su fondo
+ * (antes había textos a 18–30% de opacidad que no se podían leer).
  */
+:root {
+  --bg: #f4f0ec;
+  --bg-2: #ebe5df;
+  --ink: #0d0b0a;
+  --ink-2: #45403c;   /* cuerpo — 9.4:1 sobre --bg */
+  --ink-3: #6b645f;   /* meta   — 5.1:1 sobre --bg */
+  --line: rgba(13, 11, 10, 0.12);
 
-@theme {
-  /* ── Colores principales ── */
-  --color-accent:       #f71422;  /* Burnt Orange / Naranja quemado — CTAs, eyebrows, dots */
-  --color-dark:         #0d0b0a;  /* Casi negro cálido — texto, botones oscuros */
-  --color-dark-alt:     #201b18;  /* Variante dark base */
-  --color-off-white:    #f7f4f1;  /* Off-white cremoso — fondo principal */
-  --color-warm-cream:   #f7f4f2;  /* Texto sobre oscuro */
+  --dark: #0d0b0a;
+  --dark-2: #171412;
+  --on-dark: #f4f0ec;
+  --on-dark-2: #c4bcb5; /* 10:1 sobre --dark */
+  --on-dark-3: #918983; /* 5.8:1 sobre --dark */
+  --line-dark: rgba(244, 240, 236, 0.12);
 
-  /* ── Tipografía ── */
-  --font-serif:   "DM Serif Display", Georgia, serif;
-  --font-sans:    "DM Sans", system-ui, sans-serif;
+  --accent: #f71422;      /* superficies, líneas, texto grande */
+  --accent-ink: #c80f1a;  /* texto chico sobre claro — 5.3:1 */
 
-  /* ── Border Radius — Sistema de escala ── */
-  --radius-section: 20px;   /* Hero, CTA — efecto "floating" */
-  --radius-card-lg: 30px;   /* Cards grandes */
-  --radius-card-md: 21px;   /* Cards medianas */
-  --radius-pill:    50px;   /* Botones pill */
-  --radius-btn:     12px;   /* Botones cuadros */
-  --radius-icon:    13px;   /* Icon wraps */
+  --font-serif: "DM Serif Display", Georgia, serif;
+  --font-sans: "DM Sans", system-ui, sans-serif;
+
+  --rail: 72px;
+  --topbar: 60px;
+  --gutter: clamp(20px, 5vw, 72px);
+  --maxw: 1240px;
+  --section-y: clamp(88px, 12vw, 168px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* ── Reset & Base ─────────────────────────────────────────────────── */
-*, *::before, *::after {
-  box-sizing: border-box;
-  padding: 0;
-  margin: 0;
-}
+/* ── Reset ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 html {
   color-scheme: light;
-  scroll-behavior: auto; /* Lenis maneja el smooth scroll */
+  -webkit-text-size-adjust: 100%;
 }
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
 
 body {
-  background-color: var(--color-off-white);
-  color: var(--color-dark);
+  background: var(--bg);
+  color: var(--ink);
   font-family: var(--font-sans);
-  font-weight: 300;
-  line-height: 1.75;
-
-  /* ── Filosofía de código: siempre optimizeLegibility ── */
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 1.65;
   text-rendering: optimizeLegibility;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  overflow-x: clip;
 }
 
-/* ── Tipografía global ────────────────────────────────────────────── */
-h1, h2, h3, h4, h5, h6 {
+h1, h2, h3, h4 {
   font-family: var(--font-serif);
   font-weight: 400;
   letter-spacing: -0.02em;
-  line-height: 1.08;
+  line-height: 1.05;
 }
 
-/* ── Layout ────────────────────────────────────────────── */
+img, video { display: block; max-width: 100%; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection { background: var(--accent); color: var(--on-dark); }
+
+/* ── Layout ────────────────────────────────────────────────────────── */
 .page-wrapper {
-  padding-left: 80px;
+  padding-left: var(--rail);
+  min-height: 100vh;
+}
+
+@media (max-width: 1023px) {
+  .page-wrapper { padding-left: 0; padding-top: var(--topbar); }
+}
+
+.container {
   width: 100%;
+  max-width: calc(var(--maxw) + var(--gutter) * 2);
+  margin: 0 auto;
+  padding: 0 var(--gutter);
 }
 
-@media (max-width: 767px) {
-  .page-wrapper {
-    padding-left: 56px;
-  }
-}
+.section { padding: var(--section-y) 0; position: relative; }
 
-/* ── Utilidades de diseño ─────────────────────────────────────────── */
+/* Anchors: compensan la topbar fija en mobile */
+[id] { scroll-margin-top: 0; }
+@media (max-width: 1023px) { [id] { scroll-margin-top: var(--topbar); } }
 
-/* Eyebrow Label — aparece al inicio de cada sección */
+/* ── Piezas tipográficas compartidas ───────────────────────────────── */
 .eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  font-family: var(--font-sans);
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+  gap: 12px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
   text-transform: uppercase;
-  color: var(--color-accent);
+  color: var(--accent-ink);
 }
-
-.eyebrow-line {
-  display: inline-block;
-  width: 20px;
+.eyebrow::before {
+  content: "";
+  width: 24px;
   height: 1px;
-  background-color: var(--color-accent);
+  background: currentColor;
+}
+.on-dark .eyebrow { color: var(--accent); }
+
+.section-title {
+  font-size: clamp(40px, 6vw, 84px);
+  margin-top: 20px;
+}
+.section-title em { font-style: italic; color: var(--accent); }
+
+.lead {
+  font-size: clamp(17px, 1.4vw, 20px);
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 62ch;
 }
 
-/* Línea naranja bottom — cierre de cada card */
-.card-bottom-line {
+/* ── Botones ───────────────────────────────────────────────────────── */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-out);
+  white-space: nowrap;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn-primary { background: var(--ink); color: var(--on-dark); }
+.btn-primary:hover { background: var(--accent); }
+.btn-ghost { border: 1px solid var(--line); color: var(--ink); }
+.btn-ghost:hover { border-color: var(--ink); }
+.btn-accent { background: var(--accent); color: #fff; }
+.btn-accent:hover { background: var(--on-dark); color: var(--ink); }
+.btn-ghost-dark { border: 1px solid var(--line-dark); color: var(--on-dark); }
+.btn-ghost-dark:hover { border-color: var(--on-dark); }
+.btn .arrow { transition: transform 0.25s var(--ease-out); }
+.btn:hover .arrow { transform: translate(2px, -2px); }
+
+/* ── Reveal on scroll ──────────────────────────────────────────────
+ * Se oculta SOLO si hay JS (clase .js en <html>), así el contenido nunca
+ * queda invisible si un script falla. IntersectionObserver en vez de
+ * ScrollTrigger: no depende de cálculos de pin ni de refresh().
+ */
+.js [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+  transition-delay: var(--d, 0ms);
+}
+.js [data-reveal].is-in { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+  .js [data-reveal] { opacity: 1; transform: none; }
+}
+
+/* ── Skip link (accesibilidad teclado) ─────────────────────────────── */
+.skip-link {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 10000;
+  padding: 10px 16px;
+  background: var(--ink);
+  color: var(--on-dark);
+  border-radius: 8px;
+  font-size: 14px;
+  transform: translateY(-200%);
+  transition: transform 0.2s ease;
+}
+.skip-link:focus { transform: none; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
   height: 1px;
-  background: linear-gradient(90deg, rgba(247, 20, 34, 0.18), transparent 60%);
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
-
-/* Glassmorphism selectivo — sobre video/imagen oscuro */
-.glass {
-  background: rgba(247, 244, 241, 0.08);
-  border: 1px solid rgba(247, 244, 241, 0.12);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-radius: var(--radius-section);
-}
-
-/* Sección flotante — Hero, CTA */
-.section-floating {
-  border-radius: var(--radius-section);
-  margin: 20px;
-}
-
-/* ── Scrollbar sutil ──────────────────────────────────────────────── */
-::-webkit-scrollbar { width: 6px; }
-::-webkit-scrollbar-track { background: var(--color-dark); }
-::-webkit-scrollbar-thumb { background: rgba(247, 244, 241, 0.15); border-radius: 3px; }
-
-/* ── Text selection color ─────────────────────────────────────────── */
-::selection         { background: #f71422; color: #f7f4f1; }
-::-moz-selection    { background: #f71422; color: #f7f4f1; }

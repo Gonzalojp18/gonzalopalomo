@@ -1,48 +1,81 @@
 "use client";
 
-// ── ARQUITECTURA: LENIS SMOOTH SCROLL PROVIDER ────────────────────
+// ── Smooth scroll + reveal observer ──────────────────────────────────
 //
-// Problema: Next.js App Router no tiene un lugar centralizado para
-//           inicializar librerías de cliente que afectan el scroll.
-// Solución: Provider "use client" que envuelve el layout y registra
-//           Lenis con el loop de animación de GSAP (RAF compartido).
-// Por qué no: useEffect en cada componente — generaría múltiples
-//              instancias de Lenis y conflictos de scroll.
+// Lenis se sincroniza con el ticker de GSAP (un solo RAF) y notifica a
+// ScrollTrigger en cada frame. Ya no hay secciones pinneadas, así que no
+// existen spacers que se inserten tarde y desplacen el resto del layout
+// (origen de los "saltos" entre secciones).
+//
+// Además: respeta prefers-reduced-motion, vuelve arriba al cambiar de
+// ruta y observa los [data-reveal] de cada página.
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { gsap, ScrollTrigger } from "@/lib/gsap";
+import { registerLenis, scrollToTarget } from "@/lib/scroll";
 
-interface LenisProviderProps {
-  children: React.ReactNode;
-}
+export default function LenisProvider({ children }: { children: React.ReactNode }) {
+  const pathname = usePathname();
 
-export default function LenisProvider({ children }: LenisProviderProps) {
+  // ── Lenis (una sola vez) ──
   useEffect(() => {
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (reduced) return;
+
     const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      touchMultiplier: 2,
+      lerp: 0.1,
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 1.4,
+      anchors: { offset: window.innerWidth < 1024 ? -60 : 0 },
     });
+    registerLenis(lenis);
 
-    // ── Integración con GSAP RAF para sincronizar timelines ──
-    gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
-    });
-
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
-
-    // ── Notificar a ScrollTrigger en cada frame de Lenis ──────────
-    // Necesario para que los ScrollTriggers (especialmente horizontal)
-    // recalculen posiciones cuando Lenis interpola el scroll.
     lenis.on("scroll", ScrollTrigger.update);
 
     return () => {
+      gsap.ticker.remove(tick);
       lenis.off("scroll", ScrollTrigger.update);
       lenis.destroy();
+      registerLenis(null);
     };
   }, []);
+
+  // ── Cambio de ruta: arriba o al ancla ──
+  useEffect(() => {
+    const hash = window.location.hash;
+    if (hash && document.querySelector(hash)) {
+      requestAnimationFrame(() => scrollToTarget(hash, true));
+    } else {
+      scrollToTarget(0, true);
+    }
+    requestAnimationFrame(() => ScrollTrigger.refresh());
+  }, [pathname]);
+
+  // ── Reveal observer ──
+  useEffect(() => {
+    const els = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]:not(.is-in)"));
+    if (!els.length) return;
+
+    const io = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((e) => {
+          if (e.isIntersecting) {
+            e.target.classList.add("is-in");
+            io.unobserve(e.target);
+          }
+        });
+      },
+      { rootMargin: "0px 0px -8% 0px", threshold: 0.08 }
+    );
+    els.forEach((el) => io.observe(el));
+    return () => io.disconnect();
+  }, [pathname]);
 
   return <>{children}</>;
 }

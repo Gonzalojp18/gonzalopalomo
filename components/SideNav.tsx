@@ -1,384 +1,156 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import { gsap, ScrollTrigger, useGSAP } from "@/lib/gsap";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { scrollToTarget, lockScroll, unlockScroll } from "@/lib/scroll";
+import { DICT, homeHref, sectionHref, switchPath, type Lang } from "@/lib/i18n";
+import styles from "./SideNav.module.css";
 
-const NAV_LINKS = [
-  { num: "I.",   label: "INICIO",     href: "#hero"      },
-  { num: "II.",  label: "MANIFIESTO", href: "#manifesto" },
-  { num: "III.", label: "PROYECTOS",  href: "#proyectos" },
-  { num: "IV.",  label: "SOBRE MI",   href: "#about"     },
-];
+const IDS = ["inicio", "manifiesto", "proyectos", "sobre-mi", "contacto"];
+const NUMS = ["I", "II", "III", "IV", "V"];
 
-const SECTION_IDS = ["hero", "manifesto", "proyectos", "about"];
+export default function SideNav({ lang, cvUrl }: { lang: Lang; cvUrl: string | null }) {
+  const t = DICT[lang].nav;
+  const pathname = usePathname();
+  const router = useRouter();
+  const isHome = pathname === homeHref(lang);
+  const [open, setOpen] = useState(false);
+  const [active, setActive] = useState(isHome ? "inicio" : "proyectos");
 
-export default function SideNav() {
-  const [isOpen, setIsOpen]       = useState(false);
-  const [activeIndex, setActiveIndex] = useState(0);
-  const overlayRef  = useRef<HTMLDivElement>(null);
-  const containerRef = useRef<HTMLElement>(null);
-  const barFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
-
-  // ── Scroll-driven: activa sección + llena la barra de progreso ───
+  // Sección activa — IntersectionObserver sobre una franja central
   useEffect(() => {
-    const triggers: ReturnType<typeof ScrollTrigger.create>[] = [];
-
-    SECTION_IDS.forEach((id, i) => {
-      const el = document.getElementById(id);
-      if (!el) return;
-
-      const st = ScrollTrigger.create({
-        trigger: el,
-        start: "top 55%",
-        end:   "bottom 55%",
-        onEnter:     () => setActiveIndex(i),
-        onEnterBack: () => setActiveIndex(i),
-        onUpdate: (self) => {
-          const fill = barFillRefs.current[i];
-          if (fill) gsap.set(fill, { scaleY: self.progress });
-        },
-        onLeave: () => {
-          const fill = barFillRefs.current[i];
-          if (fill) gsap.set(fill, { scaleY: 1 });
-        },
-        onLeaveBack: () => {
-          const fill = barFillRefs.current[i];
-          if (fill) gsap.set(fill, { scaleY: 0 });
-        },
-      });
-
-      triggers.push(st);
-    });
-
-    return () => triggers.forEach((t) => t.kill());
-  }, []);
-
-  // ── Overlay animation ─────────────────────────────────────────────
-  useGSAP(() => {
-    if (!overlayRef.current) return;
-    if (isOpen) {
-      gsap.to(overlayRef.current, { autoAlpha: 1, duration: 0.6, ease: "power3.inOut" });
-      gsap.fromTo(
-        ".overlay-link",
-        { y: 30, opacity: 0 },
-        { y: 0, opacity: 1, duration: 0.5, stagger: 0.1, ease: "power3.out", delay: 0.2 }
-      );
-    } else {
-      gsap.to(overlayRef.current, { autoAlpha: 0, duration: 0.5, ease: "power3.inOut" });
+    if (!isHome) {
+      setActive("proyectos");
+      return;
     }
-  }, [isOpen]);
+    const sections = IDS.map((id) => document.getElementById(id)).filter(Boolean) as HTMLElement[];
+    const io = new IntersectionObserver(
+      (entries) => entries.forEach((e) => e.isIntersecting && setActive(e.target.id)),
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    sections.forEach((s) => io.observe(s));
+    return () => io.disconnect();
+  }, [isHome]);
 
-  // ── Scroll suave al hacer click ───────────────────────────────────
-  const handleNavClick = (href: string) => {
-    const id = href.replace("#", "");
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: "smooth" });
-    setIsOpen(false);
+  // Menú overlay: bloquea scroll y cierra con Escape
+  useEffect(() => {
+    if (!open) return;
+    lockScroll();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);
+    window.addEventListener("keydown", onKey);
+    return () => {
+      unlockScroll();
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  const go = (e: React.MouseEvent, id: string) => {
+    e.preventDefault();
+    setOpen(false);
+    const href = sectionHref(lang, id);
+    if (isHome) {
+      requestAnimationFrame(() => requestAnimationFrame(() => scrollToTarget(id === "inicio" ? 0 : `#${id}`)));
+      history.replaceState(null, "", href);
+    } else {
+      router.push(href);
+    }
   };
 
+  const openContact = () => {
+    setOpen(false);
+    window.dispatchEvent(new Event("contact:open"));
+  };
+
+  // Cambiar de idioma = cambiar de layout raíz → navegación completa
+  const otherHref = switchPath(pathname);
+
   return (
-    <nav ref={containerRef} className="side-nav-container">
-      <style>{`
-        /* ── Side Nav ── */
-        .side-nav-container {
-          position: fixed;
-          top: 0;
-          left: 0;
-          bottom: 0;
-          width: 80px;
-          z-index: 50;
-          display: flex;
-          flex-direction: column;
-          background-color: var(--color-dark);
-          border-right: 1px solid rgba(247,244,241,0.05);
-        }
+    <>
+      {/* ── Desktop rail ── */}
+      <nav className={styles.rail} aria-label={t.main}>
+        <Link href={homeHref(lang)} className={styles.mark} aria-label={t.home}>
+          GP<span>.</span>
+        </Link>
 
-        /* ── Hamburger ── */
-        .menu-toggle-wrap {
-          height: 100px;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          border-bottom: 1px solid rgba(247,244,241,0.08);
-          flex-shrink: 0;
-        }
-
-        .menu-toggle {
-          width: 40px;
-          height: 40px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: center;
-          gap: 6px;
-          cursor: pointer;
-          background: transparent;
-          border: none;
-          z-index: 60;
-        }
-
-        .menu-line {
-          width: 30px;
-          height: 2px;
-          background-color: #f7f4f1;
-          transition: transform 0.4s cubic-bezier(0.25,1,0.5,1), background-color 0.3s;
-        }
-        .menu-toggle:hover .menu-line { background-color: #f71422; }
-        .menu-toggle.is-open .line-1 { transform: translateY(8px) rotate(45deg); }
-        .menu-toggle.is-open .line-2 { transform: translateY(-8px) rotate(-45deg); }
-
-        /* ── Links verticales ── */
-        .vertical-links {
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-
-        .v-link {
-          position: relative;
-          writing-mode: vertical-rl;
-          text-orientation: mixed;
-          font-family: var(--font-sans);
-          font-size: 10px;
-          font-weight: 600;
-          letter-spacing: 0.18em;
-          color: rgba(247,244,241,0.28);
-          text-transform: uppercase;
-          cursor: pointer;
-          display: flex;
-          flex-direction: row;
-          align-items: center;
-          justify-content: center;
-          padding: 24px 0;
-          border-bottom: 1px solid rgba(247,244,241,0.06);
-          transition: color 0.35s ease;
-          user-select: none;
-        }
-
-        .v-link:hover,
-        .v-link.is-active { color: #f7f4f1; }
-
-        /* ── Barra de progreso ── */
-        /* Track: línea sutil sobre el borde derecho del nav */
-        .v-progress-track {
-          position: absolute;
-          right: 0;
-          top: 0;
-          width: 2px;
-          height: 100%;
-          background: rgba(247,244,241,0.06);
-          overflow: hidden;
-        }
-
-        /* Fill: se escala de 0 → 1 en Y (transform-origin top) via GSAP */
-        .v-progress-fill {
-          position: absolute;
-          inset: 0;
-          background: #f71422;
-          transform-origin: top center;
-          transform: scaleY(0);
-          will-change: transform;
-        }
-
-        /* ── Número ── */
-        .v-num {
-          display: inline-block;
-          transform: rotate(180deg);
-          color: #f71422;
-          font-size: 9px;
-          margin-bottom: 8px;
-          opacity: 0.7;
-        }
-        .v-link.is-active .v-num { opacity: 1; }
-
-        /* ── Label (expand on hover/active) ── */
-        .v-label-wrap {
-          display: inline-block;
-          overflow: hidden;
-          max-height: 0;
-          opacity: 0;
-          transform: rotate(180deg);
-          transition:
-            max-height 0.4s cubic-bezier(0.25,1,0.5,1),
-            opacity 0.3s ease;
-          margin-bottom: 0;
-        }
-
-        .v-link:hover .v-label-wrap,
-        .v-link.is-active .v-label-wrap {
-          max-height: 160px;
-          opacity: 1;
-          margin-bottom: 12px;
-        }
-
-        /* ── Connect block ── */
-        .connect-block {
-          height: 120px;
-          background-color: #f71422;
-          display: flex;
-          justify-content: center;
-          align-items: center;
-          cursor: pointer;
-          transition: background-color 0.3s ease, opacity 0.3s ease;
-          text-decoration: none;
-          flex-shrink: 0;
-        }
-        .connect-block:hover { opacity: 0.85; }
-
-        .connect-text-wrap {
-          writing-mode: vertical-rl;
-          transform: rotate(180deg);
-          display: flex;
-          align-items: center;
-          gap: 10px;
-          font-family: var(--font-sans);
-          font-weight: 700;
-          font-size: 11px;
-          letter-spacing: 0.12em;
-          text-transform: uppercase;
-          color: #f7f4f1;
-        }
-
-        .connect-arrow {
-          display: inline-block;
-          transform: rotate(45deg);
-          font-weight: bold;
-          font-size: 14px;
-        }
-
-        /* ── Fullscreen Overlay ── */
-        .menu-overlay {
-          position: fixed;
-          top: 0;
-          left: 0;
-          width: 100vw;
-          height: 100vh;
-          background-color: #0d0b0a;
-          z-index: 40;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          visibility: hidden;
-          opacity: 0;
-        }
-
-        .overlay-nav {
-          display: flex;
-          flex-direction: column;
-          gap: 20px;
-        }
-
-        .overlay-link {
-          font-family: var(--font-serif);
-          font-size: clamp(40px, 6vw, 80px);
-          color: #f7f4f1;
-          text-decoration: none;
-          line-height: 1;
-          display: flex;
-          align-items: center;
-          gap: 24px;
-          opacity: 0;
-        }
-
-        .overlay-num {
-          font-family: var(--font-sans);
-          font-size: clamp(12px, 1.5vw, 18px);
-          color: #f71422;
-          font-weight: 500;
-        }
-
-        .overlay-link-text {
-          position: relative;
-          display: inline-block;
-        }
-
-        .overlay-link-text::after {
-          content: '';
-          position: absolute;
-          left: 0;
-          bottom: 0;
-          width: 0%;
-          height: 1px;
-          background-color: #f71422;
-          transition: width 0.45s cubic-bezier(0.25,0.1,0.25,1);
-        }
-        .overlay-link:hover .overlay-link-text::after { width: 100%; }
-
-        /* ── Mobile ── */
-        @media (max-width: 767px) {
-          .side-nav-container { width: 52px; }
-          .v-link { font-size: 9px; padding: 20px 0; }
-          .connect-block { height: 90px; }
-          .connect-text-wrap { font-size: 9px; }
-        }
-      `}</style>
-
-      {/* ── Hamburger ── */}
-      <div className="menu-toggle-wrap">
-        <button
-          className={`menu-toggle ${isOpen ? "is-open" : ""}`}
-          onClick={() => setIsOpen(!isOpen)}
-          aria-label="Toggle Menu"
-        >
-          <div className="menu-line line-1" />
-          <div className="menu-line line-2" />
-        </button>
-      </div>
-
-      {/* ── Links con barra de progreso ── */}
-      <div className="vertical-links">
-        {NAV_LINKS.map((link, i) => (
-          <div
-            key={link.num}
-            className={`v-link ${activeIndex === i ? "is-active" : ""}`}
-            onClick={() => handleNavClick(link.href)}
-            role="button"
-            tabIndex={0}
-            onKeyDown={(e) => e.key === "Enter" && handleNavClick(link.href)}
-          >
-            {/* Barra de progreso — borde derecho */}
-            <span className="v-progress-track">
-              <span
-                className="v-progress-fill"
-                ref={(el) => { barFillRefs.current[i] = el; }}
-              />
-            </span>
-
-            <span className="v-label-wrap">
-              <span className="v-label">{link.label}</span>
-            </span>
-            <span className="v-num">{link.num}</span>
-          </div>
-        ))}
-      </div>
-
-      {/* ── Let's Connect ── */}
-      <button
-        className="connect-block"
-        onClick={() => window.dispatchEvent(new Event("contact:open"))}
-        aria-label="Abrir formulario de contacto"
-      >
-        <span className="connect-text-wrap">
-          CONNECT <span className="connect-arrow">↗</span>
-        </span>
-      </button>
-
-      {/* ── Overlay fullscreen ── */}
-      <div ref={overlayRef} className="menu-overlay">
-        <nav className="overlay-nav">
-          {NAV_LINKS.map((link) => (
-            <a
-              key={link.num}
-              href={link.href}
-              className="overlay-link"
-              onClick={() => handleNavClick(link.href)}
-            >
-              <span className="overlay-num">{link.num}</span>
-              <span className="overlay-link-text">{link.label}</span>
-            </a>
+        <ul className={styles.links}>
+          {IDS.map((id, i) => (
+            <li key={id}>
+              <a
+                href={sectionHref(lang, id)}
+                onClick={(e) => go(e, id)}
+                className={`${styles.link} ${active === id ? styles.isActive : ""}`}
+                aria-current={active === id ? "true" : undefined}
+              >
+                <span className={styles.num}>{NUMS[i]}</span>
+                <span className={styles.label}>{t.links[i]}</span>
+              </a>
+            </li>
           ))}
-        </nav>
+        </ul>
+
+        <div className={styles.utils}>
+          <a href={otherHref} className={styles.util} hrefLang={lang === "es" ? "en" : "es"} aria-label={t.switchLabel}>
+            {t.switchShort}
+          </a>
+          {cvUrl && (
+            <a href={cvUrl} className={styles.util} download aria-label={t.cv}>
+              CV
+            </a>
+          )}
+        </div>
+
+        <button className={styles.connect} onClick={openContact}>
+          <span>{t.talk}</span>
+          <span aria-hidden="true">↗</span>
+        </button>
+      </nav>
+
+      {/* ── Mobile topbar ── */}
+      <header className={styles.topbar}>
+        <Link href={homeHref(lang)} className={styles.topMark}>
+          Gonzalo Palomo<span>.</span>
+        </Link>
+        <div className={styles.topRight}>
+          <a href={otherHref} className={styles.topLang} hrefLang={lang === "es" ? "en" : "es"} aria-label={t.switchLabel}>
+            {t.switchShort}
+          </a>
+          <button
+            className={`${styles.burger} ${open ? styles.burgerOpen : ""}`}
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="menu-overlay"
+            aria-label={open ? t.close : t.open}
+          >
+            <span />
+            <span />
+          </button>
+        </div>
+      </header>
+
+      {/* ── Overlay (mobile) ── */}
+      <div id="menu-overlay" className={`${styles.overlay} ${open ? styles.overlayOpen : ""}`} aria-hidden={!open}>
+        <ul>
+          {IDS.map((id, i) => (
+            <li key={id} style={{ "--i": i } as React.CSSProperties}>
+              <a href={sectionHref(lang, id)} onClick={(e) => go(e, id)} tabIndex={open ? 0 : -1}>
+                <span className={styles.overlayNum}>{NUMS[i]}.</span>
+                {t.links[i]}
+              </a>
+            </li>
+          ))}
+        </ul>
+        <div className={styles.overlayCtas}>
+          <button className="btn btn-accent" onClick={openContact} tabIndex={open ? 0 : -1}>
+            {t.writeMe} <span className="arrow">↗</span>
+          </button>
+          {cvUrl && (
+            <a href={cvUrl} className="btn btn-ghost-dark" download tabIndex={open ? 0 : -1}>
+              {t.cv} <span className="arrow">↓</span>
+            </a>
+          )}
+        </div>
       </div>
-    </nav>
+    </>
   );
 }

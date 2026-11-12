@@ -1,0 +1,42 @@
+.section {
+  position: relative;
+  padding: 56px 0;
+  background: var(--bg);
+  overflow: hidden;
+  border-bottom: 1px solid var(--line);
+}
+.section::before, .section::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 12%;
+  z-index: 2;
+  pointer-events: none;
+}
+.section::before { left: 0; background: linear-gradient(90deg, var(--bg), transparent); }
+.section::after { right: 0; background: linear-gradient(-90deg, var(--bg), transparent); }
+
+.outer { overflow: hidden; padding: 6px 0; }
+.track {
+  display: inline-flex;
+  white-space: nowrap;
+  animation: scroll 40s linear infinite;
+  will-change: transform;
+}
+.reverse { animation-direction: reverse; animation-duration: 46s; }
+.section:hover .track { animation-play-state: paused; }
+
+@keyframes scroll {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.pair { display: inline-flex; align-items: center; gap: 28px; padding-right: 28px; }
+.serif { font-family: var(--font-serif); font-style: italic; font-size: clamp(24px, 2.6vw, 38px); color: var(--ink); }
+.sans { font-size: clamp(20px, 2.1vw, 30px); color: var(--ink-3); }
+.dot { color: var(--accent); font-size: 18px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .track { animation: none; }
+}
