@@ -129,7 +129,7 @@ const MEET = {
   slug: "meeting",
   index: "05",
   name: "Meeting Resto Bar",
-  year: "2023",
+  year: "2022",
   stack: ["Next.js", "Node.js", "MongoDB", "Redis", "Tailwind CSS"],
   cover: "https://res.cloudinary.com/dt6iu9m9f/image/upload/v1774884390/meet6_orvenl.png",
   liveUrl: "https://www.meetingrestobar.com/",

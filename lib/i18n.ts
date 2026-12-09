@@ -67,7 +67,7 @@ const es = {
     big: ["Llegué como ", "camarero."],
     lead: "Esa es la diferencia entre resolver un problema y entenderlo. Cada línea de código que escribí después nació de haber estado del otro lado del mostrador.",
     journey: [
-      { year: "2023", title: "Meeting Resto Bar", text: "Trabajaba de camarero. Vi el problema desde adentro y construí el sistema que hoy opera en 3 sucursales." },
+      { year: "2022", title: "Meeting Resto Bar", text: "Trabajaba de camarero. Vi el problema desde adentro y construí el sistema que hoy opera en 3 sucursales." },
       { year: "2026", title: "TakeasyGO", text: "Entendí que no era el problema de un solo local. Lo convertí en infraestructura multi-tenant para toda la gastronomía." },
       { year: "2026", title: "Tgo", text: "Faltaba la otra punta: las personas. Una app que mapea el barrio en tiempo real y ya suma 800+ usuarios orgánicos." },
     ],
@@ -205,7 +205,7 @@ const en: Dict = {
     big: ["I came as a ", "waiter."],
     lead: "That's the difference between solving a problem and understanding it. Every line of code I wrote afterwards came from having stood on the other side of the counter.",
     journey: [
-      { year: "2023", title: "Meeting Resto Bar", text: "I was waiting tables. I saw the problem from the inside and built the system that now runs across 3 branches." },
+      { year: "2022", title: "Meeting Resto Bar", text: "I was waiting tables. I saw the problem from the inside and built the system that now runs across 3 branches." },
       { year: "2026", title: "TakeasyGO", text: "It wasn't one restaurant's problem. I turned it into multi-tenant infrastructure for the whole food industry." },
       { year: "2026", title: "Tgo", text: "The missing piece was people. An app that maps your neighborhood in real time, already at 800+ organic users." },
     ],
