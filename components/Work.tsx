@@ -81,7 +81,7 @@ export default function Work({ lang }: { lang: Lang }) {
           </div>
         </article>
 
-        {/* ── Tgo + Meeting ── */}
+        {/* ── Resto de los casos ── */}
         <div className={styles.grid}>
           {rest.map((c, i) => (
             <article

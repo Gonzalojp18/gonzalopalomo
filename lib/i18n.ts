@@ -74,7 +74,7 @@ const es = {
   },
   work: {
     eyebrow: "III. Proyectos",
-    title: ["Tres productos.", "Un mismo ", "recorrido."],
+    title: ["Cinco productos.", "Un mismo ", "recorrido."],
     intro: "Software en producción, con usuarios y transacciones reales. Del mostrador de un restaurante a una plataforma que hoy usan comercios de toda la Ciudad.",
     seeFull: "Ver caso completo",
     see: "Ver caso",
@@ -212,7 +212,7 @@ const en: Dict = {
   },
   work: {
     eyebrow: "III. Work",
-    title: ["Three products.", "One ", "journey."],
+    title: ["Five products.", "One ", "journey."],
     intro: "Software in production, with real users and real transactions. From a restaurant counter to a platform used by businesses across Buenos Aires.",
     seeFull: "Read the case study",
     see: "Case study",

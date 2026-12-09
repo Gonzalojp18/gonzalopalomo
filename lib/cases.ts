@@ -85,9 +85,49 @@ const TGO = {
   videoSrc: { src: "/work/tgo/tgo-scroll.webm", poster: "/work/tgo/tgo-scroll-poster.jpg" },
 };
 
+// Carta digital y pedidos de un cliente de la red (mobile first)
+const CACHAPA = {
+  slug: "que-cachapa",
+  index: "03",
+  name: "Que Cachapa",
+  year: "2026",
+  stack: ["Next.js", "TypeScript", "Tailwind CSS", "MongoDB", "Redis", "Mercado Pago", "Cloudinary", "GSAP"],
+  cover: "/work/cachapa/cover.jpg",
+  liveUrl: "https://www.takeasygo.com/que-cachapa/menu/caballito",
+  img: {
+    home: "/work/cachapa/home.jpg",
+    menu: "/work/cachapa/menu.jpg",
+    club: "/work/cachapa/club.jpg",
+    variantes: "/work/cachapa/variantes.jpg",
+    upsell: "/work/cachapa/upsell.jpg",
+    pedido: "/work/cachapa/pedido.jpg",
+    datos: "/work/cachapa/datos.jpg",
+    pago: "/work/cachapa/pago.jpg",
+  },
+};
+
+// POS de TakeasyGO: la terminal del local
+const POS = {
+  slug: "pos",
+  index: "04",
+  name: "TakeasyGO POS",
+  year: "2026",
+  stack: ["React", "Vite", "TypeScript", "PWA", "Socket.IO", "Dexie", "Node.js", "MongoDB"],
+  cover: "/work/pos/salon.png",
+  liveUrl: "https://pos.takeasygo.com/",
+  img: {
+    salon: "/work/pos/salon.png",
+    mostrador: "/work/pos/mostrador.png",
+    resumen: "/work/pos/resumen.png",
+    ventas: "/work/pos/ventas.png",
+    impresoras: "/work/pos/impresoras.png",
+    login: "/work/pos/login.png",
+  },
+};
+
 const MEET = {
   slug: "meeting",
-  index: "03",
+  index: "05",
   name: "Meeting Resto Bar",
   year: "2023",
   stack: ["Next.js", "Node.js", "MongoDB", "Redis", "Tailwind CSS"],
@@ -249,6 +289,145 @@ const ES: CaseStudy[] = [
       { src: TGO.img.mobileTrust, caption: "Niveles de confianza en mobile", phone: true },
     ],
     video: { ...TGO.videoSrc, caption: "Recorrido por la landing de Tgo en mobile" },
+  },
+  {
+    ...CACHAPA,
+    tagline: "La carta de un cliente, en el bolsillo",
+    summary:
+      "Carta digital y pedidos mobile-first para Que Cachapa, un cliente de la red: estado del local en tiempo real, carta por categorías, configurador de productos, carrito con upselling y pago en tres pasos con Mercado Pago. Corre sobre la misma infraestructura multi-tenant de TakeasyGO, en español e inglés.",
+    status: "En producción",
+    role: "Product Design · Full Stack",
+    highlights: ["Mobile-first", "Multi-sede", "Carrito & checkout", "Mercado Pago", "Club de fidelización", "Upselling", "i18n ES/EN", "Real time"],
+    metrics: [
+      { value: "3 pasos", label: "del carrito al pago, sin app que instalar" },
+      { value: "ES/EN", label: "una sola carta, bilingüe" },
+      { value: "Real time", label: "estado del local y seguimiento del pedido" },
+    ],
+    sections: [
+      {
+        title: "Qué es",
+        body: [
+          "Que Cachapa es un cliente de TakeasyGO: gastronomía venezolana en Caballito, con carta propia, promociones y club de fidelización. Toda su presencia digital vive en una sola URL pensada para el celular, que se comparte por WhatsApp e Instagram y no pide instalar nada.",
+          "Esa misma dirección es a la vez vitrina y canal de venta: quien llega ve si el local está abierto, entra a la carta y termina el pedido en el mismo navegador.",
+        ],
+      },
+      {
+        title: "Qué construí",
+        points: [
+          "Hub del local: logo, estado «Abierto ahora» calculado desde los horarios, accesos directos a pedido, carta y ubicación, horarios, Instagram y reseñas.",
+          "Carta con categorías en scroll horizontal, destacados y precios visibles; cada plato se abre en un configurador de opciones obligatorias antes de entrar al carrito.",
+          "Checkout en tres pasos —pedido, datos, pago— con ventana de retiro, Mercado Pago, transferencia y efectivo, y recargo transparente cuando el medio de pago lo tiene.",
+          "Upselling contextual: «lo que más se pide» al agregar y «lo que otros combinaron» dentro del carrito, con los puntos que gana cada suma.",
+          "Club con puntos, barra de progreso hacia el siguiente premio, catálogo de canje y billetera digital guardada durante el checkout.",
+          "Carta bilingüe ES/EN desde un solo contenido, y pedidos que llegan en tiempo real al panel del local.",
+        ],
+      },
+      {
+        title: "Decisiones de diseño",
+        body: [
+          "Mobile-first de verdad: todo el flujo se opera con un pulgar —botones grandes, precios siempre a la vista y acción principal fija abajo—. No hay versión de escritorio que rescatar: la carta se ve igual en el celular del cliente que en la tablet del mostrador.",
+          "El producto es la URL: se abre desde un link, se guarda en el navegador y se comparte sin pasar por una tienda de aplicaciones.",
+        ],
+      },
+      {
+        title: "Arquitectura",
+        body: [
+          "No es un sitio aparte: corre dentro del monorepo multi-tenant de TakeasyGO. Cada comercio configura su carta, horarios, promociones y reglas de puntos desde el panel, y el front solo renderiza la configuración de la sede que corresponde —en este caso, Caballito.",
+        ],
+        points: [
+          "Mismo backend, misma base y misma pasarela de pagos que el resto de la red.",
+          "Los pedidos del canal propio entran al mismo flujo que los de la app: aparecen en el POS del local para aceptarlos y entregarlos.",
+          "Los puntos del club se generan y se canjean con la misma regla de negocio que usa el resto de la red.",
+          "Imágenes servidas desde Cloudinary y HTML renderizado en el servidor para que la carta cargue rápido en 4G.",
+        ],
+      },
+      {
+        title: "Resultado",
+        body: [
+          "La marca vende hoy por su propio canal, con la carta siempre actualizada y el pedido llegando a la cocina desde el mismo panel donde cobra y factura. Un cliente más de la red, sin app propia que desarrollar ni sitio que mantener aparte.",
+        ],
+      },
+    ],
+    gallery: [
+      { src: CACHAPA.img.home, caption: "Hub del local — estado, accesos y horarios", phone: true },
+      { src: CACHAPA.img.menu, caption: "Carta por categorías con destacados", phone: true },
+      { src: CACHAPA.img.club, caption: "Club: puntos, progreso y catálogo de premios", phone: true },
+      { src: CACHAPA.img.variantes, caption: "Configurador de opciones obligatorias", phone: true },
+      { src: CACHAPA.img.upsell, caption: "Upselling contextual al agregar", phone: true },
+      { src: CACHAPA.img.pedido, caption: "Carrito — resumen y qué combinaron otros", phone: true },
+      { src: CACHAPA.img.datos, caption: "Datos del pedido y billetera de puntos", phone: true },
+      { src: CACHAPA.img.pago, caption: "Pago: Mercado Pago, transferencia y efectivo", phone: true },
+    ],
+  },
+  {
+    ...POS,
+    tagline: "El sistema operativo del salón",
+    summary:
+      "POS instalable para operar el restaurante de punta a punta: plano de mesas en tiempo real, mostrador con atajos de teclado, caja, reportes por canal y facturación con impresora fiscal. Funciona sin internet —sigue vendiendo en la terminal y sincroniza al volver— y comparte tipos y reglas de negocio con el resto de la plataforma.",
+    status: "En producción",
+    role: "Product Design · Full Stack",
+    highlights: ["PWA offline", "Salón", "Caja", "Facturación fiscal", "Socket.IO", "Roles y permisos", "Atajos de teclado", "Impresora Epson"],
+    metrics: [
+      { value: "4 en 1", label: "salón, mostrador, caja y facturación en una terminal" },
+      { value: "Offline", label: "opera sin internet y sincroniza al volver" },
+      { value: "Real time", label: "mesas, comandas y cobros por Socket.IO" },
+    ],
+    sections: [
+      {
+        title: "El problema",
+        body: [
+          "El restaurante no vive en un dashboard: vive en el mostrador. Mesas que cambian de estado todo el día, pedidos que llegan de la mesa, de la app y del delivery, cobros que hay que cerrar antes de que se vaya el comensal y una impresora fiscal que no puede fallar.",
+          "Las alternativas del mercado traen una lógica de negocio ajena a la operación local —u otra facturación—, o dependen de la conexión para hacer lo más básico, que es cobrar.",
+        ],
+      },
+      {
+        title: "Qué construí",
+        points: [
+          "Salón con plano de mesas editable: sectores, estado por mesa, comensales, zoom y edición del plano sin tocar código.",
+          "Mostrador con búsqueda en toda la carta, categorías y atajos de teclado para no soltar el mouse: Enter agrega, Alt+1…9 salta de categoría, Esc limpia.",
+          "Caja, ventas y resumen del período con filtros por día, canal (salón, mostrador, app, marketplaces), medio de pago y facturación, con export a PDF y Excel.",
+          "Facturación y comandas en impresora fiscal Epson: precuenta, ticket, factura, nota de crédito y reportes de caja, con vista previa antes de imprimir.",
+          "Acceso por PIN o email por terminal, roles con permisos por contexto y estado del equipo siempre a la vista: conexión, servidor y versión.",
+          "PWA instalable con modo offline: la terminal sigue vendiendo cuando se corta la red y sincroniza los movimientos al volver.",
+        ],
+      },
+      {
+        title: "Arquitectura",
+        body: [
+          "El POS es una app del monorepo: comparte con el resto de la plataforma los tipos, las reglas de negocio y el sistema de diseño (packages/types, business y ui), así el mismo producto habla el mismo idioma en el panel, en la app del consumidor y en la terminal.",
+        ],
+        points: [
+          "React 19 + Vite + TypeScript, empaquetado como PWA instalable con service worker.",
+          "Socket.IO para todo lo que pasa en el salón en tiempo real: mesas ocupadas, comensales, pedidos de la app y deliveries en curso.",
+          "IndexedDB (Dexie) como base local: la terminal no se bloquea si se corta la conexión.",
+          "printer-agent en Node.js corriendo en la terminal, que habla con el driver Epson fiscal y reintenta la impresión si la red falla.",
+          "Tests con Vitest y typecheck en CI, dentro del mismo pipeline de Turborepo que el resto de los apps.",
+        ],
+      },
+      {
+        title: "Security by design",
+        body: [
+          "Una terminal con caja, facturación y datos de clientes no puede dejar entrar a cualquiera. El acceso es por terminal y por rol: PIN rápido para el salón, email para quien administra, permisos por contexto y ninguna credencial en el código.",
+        ],
+      },
+      {
+        title: "Resultados",
+        points: [
+          "Un solo sistema para el salón, el mostrador, la caja y la facturación del local.",
+          "Operando en comercios reales de la red, junto al canal propio y la app del consumidor.",
+          "La operación no se detiene con un corte de luz o de internet: la terminal sigue vendiendo.",
+          "Una sola base de código y tres superficies: panel, app y terminal.",
+        ],
+      },
+    ],
+    gallery: [
+      { src: POS.img.salon, caption: "Salón — plano de mesas en tiempo real" },
+      { src: POS.img.mostrador, caption: "Mostrador — carta, búsqueda y atajos de teclado" },
+      { src: POS.img.resumen, caption: "Resumen del día en tiempo real, por canal" },
+      { src: POS.img.ventas, caption: "Ventas — filtros, medios de pago y cierre en PDF o Excel" },
+      { src: POS.img.impresoras, caption: "Impresoras fiscales y precuenta con vista previa" },
+      { src: POS.img.login, caption: "Terminal lista para operar: acceso por PIN o email" },
+    ],
   },
   {
     ...MEET,
@@ -445,6 +624,145 @@ const EN: CaseStudy[] = [
       { src: TGO.img.mobileTrust, caption: "Trust levels on mobile", phone: true },
     ],
     video: { ...TGO.videoSrc, caption: "A scroll through Tgo's landing on mobile" },
+  },
+  {
+    ...CACHAPA,
+    tagline: "A client's menu, in your pocket",
+    summary:
+      "A mobile-first digital menu and ordering flow for Que Cachapa, a business on the network: live venue status, category browsing, a product configurator, a cart with contextual upselling and a three-step checkout with Mercado Pago. Runs on TakeasyGO's multi-tenant infrastructure, in Spanish and English.",
+    status: "In production",
+    role: "Product Design · Full Stack",
+    highlights: ["Mobile-first", "Multi-venue", "Cart & checkout", "Mercado Pago", "Loyalty club", "Upselling", "i18n ES/EN", "Real time"],
+    metrics: [
+      { value: "3 steps", label: "from cart to payment, no app to install" },
+      { value: "ES/EN", label: "one bilingual menu" },
+      { value: "Real time", label: "venue status and order tracking" },
+    ],
+    sections: [
+      {
+        title: "What it is",
+        body: [
+          "Que Cachapa is a TakeasyGO client: Venezuelan food in Caballito, with its own menu, promotions and loyalty club. Its entire digital presence lives in a single mobile-first URL, shared through WhatsApp and Instagram, with nothing to install.",
+          "That same address works as both showcase and sales channel: visitors see whether the venue is open, browse the menu and complete the order in the same browser.",
+        ],
+      },
+      {
+        title: "What I built",
+        points: [
+          "Venue hub: logo, an “Open now” status computed from opening hours, direct shortcuts to order, menu and location, hours, Instagram and reviews.",
+          "Menu with horizontal category scrolling, featured items and visible prices; every dish opens into a required-options configurator before it hits the cart.",
+          "Three-step checkout —cart, details, payment— with a pickup window, Mercado Pago, bank transfer and cash, plus a transparent surcharge when the payment method has one.",
+          "Contextual upselling: “most ordered” when adding an item and “others combined this with” inside the cart, with the points each addition earns.",
+          "Loyalty club with points, a progress bar toward the next reward, a redemption catalog and a digital wallet saved during checkout.",
+          "Bilingual ES/EN menu from a single source of content, and orders arriving at the venue's back office in real time.",
+        ],
+      },
+      {
+        title: "Design decisions",
+        body: [
+          "Genuinely mobile-first: the whole flow is operated with a thumb —large buttons, prices always visible and the main action pinned to the bottom. There is no desktop version to rescue: the menu looks the same on the customer's phone as on the counter's tablet.",
+          "The product is the URL: it opens from a link, lives in the browser and is shared without going through an app store.",
+        ],
+      },
+      {
+        title: "Architecture",
+        body: [
+          "It is not a separate site: it runs inside TakeasyGO's multi-tenant monorepo. Each business configures its menu, hours, promotions and points rules from the back office, and the front end only renders the configuration of the matching venue — Caballito, in this case.",
+        ],
+        points: [
+          "Same backend, same database and same payment gateway as the rest of the network.",
+          "Orders from the owned channel enter the same flow as app orders: they show up in the venue's POS to be accepted and fulfilled.",
+          "Club points are earned and redeemed with the same business rules used across the network.",
+          "Images served from Cloudinary and HTML rendered on the server so the menu loads fast on 4G.",
+        ],
+      },
+      {
+        title: "Outcome",
+        body: [
+          "The brand now sells through its own channel, with a menu that is always current and orders reaching the kitchen from the same panel where it takes payments and issues invoices. One more business on the network, with no custom app to build and no separate site to maintain.",
+        ],
+      },
+    ],
+    gallery: [
+      { src: CACHAPA.img.home, caption: "Venue hub — status, shortcuts and hours", phone: true },
+      { src: CACHAPA.img.menu, caption: "Menu by category with featured items", phone: true },
+      { src: CACHAPA.img.club, caption: "Club: points, progress and reward catalog", phone: true },
+      { src: CACHAPA.img.variantes, caption: "Required-options configurator", phone: true },
+      { src: CACHAPA.img.upsell, caption: "Contextual upselling when adding to cart", phone: true },
+      { src: CACHAPA.img.pedido, caption: "Cart — summary and what others combined", phone: true },
+      { src: CACHAPA.img.datos, caption: "Order details and points wallet", phone: true },
+      { src: CACHAPA.img.pago, caption: "Payment: Mercado Pago, transfer and cash", phone: true },
+    ],
+  },
+  {
+    ...POS,
+    tagline: "The operating system of the dining room",
+    summary:
+      "An installable POS to run the restaurant end to end: live floor plan, counter with keyboard shortcuts, cash register, channel reports and fiscal printing. Works without internet —it keeps selling on the terminal and syncs when the connection returns— and shares types and business rules with the rest of the platform.",
+    status: "In production",
+    role: "Product Design · Full Stack",
+    highlights: ["Offline PWA", "Floor plan", "Cash register", "Fiscal invoicing", "Socket.IO", "Roles & permissions", "Keyboard shortcuts", "Epson printing"],
+    metrics: [
+      { value: "4 in 1", label: "floor, counter, cash register and invoicing on one terminal" },
+      { value: "Offline", label: "keeps running without internet and syncs on reconnect" },
+      { value: "Real time", label: "tables, tickets and payments over Socket.IO" },
+    ],
+    sections: [
+      {
+        title: "The problem",
+        body: [
+          "A restaurant doesn't live in a dashboard: it lives on the floor. Tables changing state all day, orders arriving from the table, the app and delivery, checks that must be closed before the diner leaves, and a fiscal printer that cannot fail.",
+          "Market alternatives bring business logic that doesn't match local operations —or a different tax regime—, or they depend on a connection to do the most basic thing, which is taking money.",
+        ],
+      },
+      {
+        title: "What I built",
+        points: [
+          "Floor plan with editable tables: sections, per-table status, covers, zoom and layout editing without touching code.",
+          "Counter with search across the whole menu, categories and keyboard shortcuts so the mouse never leaves your hand: Enter adds, Alt+1…9 jumps category, Esc clears.",
+          "Cash register, sales and period summary with filters by day, channel (floor, counter, app, marketplaces), payment method and invoicing, exporting to PDF and Excel.",
+          "Invoicing and tickets on an Epson fiscal printer: pre-check, receipt, invoice, credit note and cash reports, with a preview before printing.",
+          "PIN or email access per terminal, roles with contextual permissions and the device state always visible: connection, server and version.",
+          "Installable PWA with offline mode: the terminal keeps selling when the network drops and syncs movements on reconnect.",
+        ],
+      },
+      {
+        title: "Architecture",
+        body: [
+          "The POS is an app inside the monorepo: it shares types, business rules and the design system with the rest of the platform (packages/types, business and ui), so the same product speaks the same language in the back office, the consumer app and the terminal.",
+        ],
+        points: [
+          "React 19 + Vite + TypeScript, packaged as an installable PWA with a service worker.",
+          "Socket.IO for everything happening on the floor in real time: occupied tables, covers, app orders and deliveries in progress.",
+          "IndexedDB (Dexie) as the local database: the terminal never blocks when the connection drops.",
+          "A Node.js printer-agent running on the terminal, talking to the Epson fiscal driver and retrying the print job if the network fails.",
+          "Vitest tests and typecheck in CI, inside the same Turborepo pipeline as the rest of the apps.",
+        ],
+      },
+      {
+        title: "Security by design",
+        body: [
+          "A terminal holding cash, invoices and customer data can't let anyone in. Access is per terminal and per role: a quick PIN for the floor, email for whoever administers, contextual permissions and no credentials in the codebase.",
+        ],
+      },
+      {
+        title: "Results",
+        points: [
+          "One system for the floor, the counter, the cash register and the venue's invoicing.",
+          "Running in real businesses on the network, alongside the owned channel and the consumer app.",
+          "Operations don't stop when the power or the internet goes down: the terminal keeps selling.",
+          "One codebase and three surfaces: back office, app and terminal.",
+        ],
+      },
+    ],
+    gallery: [
+      { src: POS.img.salon, caption: "Floor plan — live table map" },
+      { src: POS.img.mostrador, caption: "Counter — menu, search and keyboard shortcuts" },
+      { src: POS.img.resumen, caption: "Live daily summary, broken down by channel" },
+      { src: POS.img.ventas, caption: "Sales — filters, payment methods and PDF/Excel close" },
+      { src: POS.img.impresoras, caption: "Fiscal printers and pre-check with preview" },
+      { src: POS.img.login, caption: "Terminal ready to operate: PIN or email access" },
+    ],
   },
   {
     ...MEET,
